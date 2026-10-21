@@ -35,6 +35,7 @@ services:
     pull_policy: never
     environment:
       COMMERCE_DATABASE_URL_FILE: /run/secrets/app_url
+      COMMERCE_PUBLIC_ORIGIN: ${COMMERCE_PUBLIC_ORIGIN:-}
       FORGE_TELEMETRY_ENDPOINT: ${FORGE_TELEMETRY_ENDPOINT:-}
     secrets: [app_url]
     ports: ["127.0.0.1:${FORGE_PORT:?Select the loopback port}:8081"]

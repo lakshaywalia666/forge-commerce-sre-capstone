@@ -8,14 +8,31 @@ import (
 	"log/slog"
 	"mime"
 	"net/http"
+	"net/url"
+	"regexp"
+	"strconv"
+	"strings"
 	"time"
 
 	"forge.local/lab/internal/telemetry"
 )
 
-// Handler serves the local learning API. The launcher binds to loopback;
-// only the dedicated storefront dev origin may submit browser orders.
+// Handler retains the local development origin policy.
 func Handler(store *Store, logger *slog.Logger, instanceID string) http.Handler {
+	return handler(store, logger, instanceID, allowedOrigin)
+}
+
+// HandlerWithPublicOrigin adds one operator-selected HTTPS origin. Neither Host
+// nor proxy-supplied headers are authority for accepting browser writes.
+func HandlerWithPublicOrigin(store *Store, logger *slog.Logger, instanceID, origin string) (http.Handler, error) {
+	allowed, err := originPolicy(origin)
+	if err != nil {
+		return nil, err
+	}
+	return handler(store, logger, instanceID, allowed), nil
+}
+
+func handler(store *Store, logger *slog.Logger, instanceID string, allowOrigin func(string) bool) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "service": "forge-commerce", "instance_id": instanceID})
@@ -61,8 +78,8 @@ func Handler(store *Store, logger *slog.Logger, instanceID string) http.Handler 
 	})
 	mux.HandleFunc("POST /api/v1/orders", func(w http.ResponseWriter, r *http.Request) {
 		origin := r.Header.Get("Origin")
-		if !allowedOrigin(origin) {
-			writeError(w, http.StatusForbidden, "origin_rejected", "use the local commerce API origin")
+		if len(r.Header.Values("Origin")) > 1 || !allowOrigin(origin) {
+			writeError(w, http.StatusForbidden, "origin_rejected", "use the configured commerce storefront origin")
 			return
 		}
 		mediaType, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
@@ -120,6 +137,30 @@ func allowedOrigin(origin string) bool {
 	default:
 		return false
 	}
+}
+
+var httpsOriginPattern = regexp.MustCompile(`^https://[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::[0-9]{1,5})?$`)
+
+func originPolicy(origin string) (func(string) bool, error) {
+	if origin == "" {
+		return allowedOrigin, nil
+	}
+	u, err := url.Parse(origin)
+	if err != nil || !httpsOriginPattern.MatchString(origin) || len(u.Hostname()) > 253 {
+		return nil, errors.New("COMMERCE_PUBLIC_ORIGIN must be one canonical HTTPS DNS origin without a path")
+	}
+	for _, label := range strings.Split(u.Hostname(), ".") {
+		if len(label) == 0 || len(label) > 63 || label[0] == '-' || label[len(label)-1] == '-' {
+			return nil, errors.New("COMMERCE_PUBLIC_ORIGIN contains an invalid DNS label")
+		}
+	}
+	if port := u.Port(); port != "" {
+		n, err := strconv.Atoi(port)
+		if err != nil || n < 1 || n > 65535 || n == 443 || strconv.Itoa(n) != port {
+			return nil, errors.New("COMMERCE_PUBLIC_ORIGIN must omit the default HTTPS port and use a canonical port")
+		}
+	}
+	return func(candidate string) bool { return allowedOrigin(candidate) || candidate == origin }, nil
 }
 
 func respondError(w http.ResponseWriter, logger *slog.Logger, err error) {

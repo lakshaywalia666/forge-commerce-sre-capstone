@@ -1,0 +1,99 @@
+# Private DNS, HTTPS and local PKI
+
+Forge uses **Caddy's private CA on the Mac**. Certificates, private keys, signing and renewal stay on that machine. The existing Tailscale connection and MagicDNS connect Gateway at home to the Mac at the office. No Tailscale HTTPS setting, public ACME request, certificate-transparency publication, purchased domain or additional cloud account is required. This does not make the existing Tailscale network independent of its control plane.
+
+| Address | Backend | Scope |
+| --- | --- | --- |
+| `https://mac-svr.tail4b0f9e.ts.net/` | Mac `127.0.0.1:8081` | Real Forge Supply storefront and commerce API |
+| `https://mac-svr.tail4b0f9e.ts.net:8443/d/forge-runtime` | Mac `127.0.0.1:3000` | Existing Grafana Viewer |
+| `ssh forge-mac` | Tailscale `100.64.68.77:22` | Existing pinned SSH keys |
+
+These are intended addresses until live acceptance is recorded below. The full hostname must match the certificate; a bare name, SSH alias, localhost or IP is not a replacement HTTPS name.
+
+```mermaid
+flowchart LR
+  Browser["Gateway: pinned public lab root"] --> DNS["Existing private MagicDNS"]
+  DNS --> TS["Existing encrypted Tailscale connection"]
+  TS --> TLS["Mac Caddy: private HTTPS 443 / 8443"]
+  CA["Mac private CA: root + intermediate"] -->|Local issuance / renewal| TLS
+  TLS -->|443 to loopback 8081| API["Storefront + Go API"]
+  TLS -->|8443 to loopback 3000| Grafana["Grafana Viewer"]
+  API --> DB["Private PostgreSQL / jobs network"]
+```
+
+## Trust and boundaries
+
+The [Caddyfile](../deploy/private-access/Caddyfile) explicitly selects `tls internal` and `local_certs`; installation verifies that adapted JSON contains only the internal issuer. Automatic HTTP redirects and HTTP/3 are disabled. HTTPS binds only the Mac's Tailscale IPv4. Backend listeners remain private. No Tailscale Serve/Funnel, router forwarding, hosts-file or static-IP change is used.
+
+Caddy's root is trusted only where its public certificate is explicitly installed or selected. Windows installation targets **CurrentUser/Root**, after checking DER SHA256 against the pinned-SSH receipt. This authorizes certificates issued by that CA in the user's trust store. Protect its private keys and remove that matching root when retiring the lab. WSL checks select an explicit CA file without changing system trust. Private keys never enter source/OneDrive or leave the Mac. See [Caddy local HTTPS](https://caddyserver.com/docs/automatic-https#local-https) and [internal issuer settings](https://caddyserver.com/docs/caddyfile/options#local-certs).
+
+This is a synthetic, single-operator lab. Tailscale network admission is the access boundary; the commerce API has no application login and an admitted client can make synthetic purchases. Origin checks reject unrelated browser writes but do not authenticate clients. CLI requests without Origin remain allowed. Review account grants, sharing and identities before adding people. The script checks node identity and local configuration, not the full account policy.
+
+## Configure the server
+
+First build, scan, sign and promote the app through [the existing release gate](DELIVERY.md). Optional `COMMERCE_PUBLIC_ORIGIN` adds exactly one canonical HTTPS DNS origin to the existing development allowlist. Invalid configuration fails startup; Host/Forwarded/X-Forwarded headers cannot grant write access. Unit and real PostgreSQL/TLS tests cover rejection, checkout and retry inventory preservation.
+
+From a reviewed source tree on the Mac, preserving `deploy/private-access` and `deploy/containers` layout:
+
+```sh
+sudo python3 <reviewed-source>/deploy/private-access/configure.py
+sudo python3 <reviewed-source>/deploy/private-access/configure.py --apply
+```
+
+This is root operator administration, not an independent release verifier. Plan checks the dedicated ARM64 Mac, exact Tailscale DNS/IP identity, healthy nine-container primary and absence of Serve/Funnel. Apply takes the deployment maintenance lock, backs up protected prior files and compares rendered Compose, allowing only the API origin field. The controller may differ only by the optional-origin addition. Only API is recreated; eight other container identities and the canonical ten-table fingerprint must remain unchanged. A failure restores app configuration without restoring a database over newer writes.
+
+The proxy installer downloads pinned **Caddy 2.11.7 ARM64** from its [official release](https://github.com/caddyserver/caddy/releases/tag/v2.11.7), checking the reviewed archive hash and publisher checksum list. Its dedicated `forge-ingress` account has no login or Docker group. Private state/admin socket directories are mode 0700. The systemd service has only `CAP_NET_BIND_SERVICE`, a read-only system, restricted address families, 192 MiB hard memory, 64 MiB Go soft limit, half a CPU and 64 tasks. This adds a native service and retains nine Docker services.
+
+Validation uses the service account and persistent CA state. Repeat application retains CA identity and avoids replacing converged API/service processes. The proxy installer saves/restores its previous unit/config on startup failure; it does not downgrade the pinned binary as a workload rollback. Inspect unfamiliar existing configuration/accounts before adopting them.
+
+## Pin and trust the public root
+
+Through pinned SSH, copy only `/srv/forge/artifacts/forge-local-root.crt` and `/srv/forge/artifacts/local-ca.json` to Gateway's nonsynced `%USERPROFILE%\.cache\forge-lab\private-access`. Independently read the receipt through `ssh forge-mac` and compare `root_der_sha256` and `root_pem_sha256`. No private file under `/var/lib/forge-ingress` is exported.
+
+In PowerShell, with the actual SSH-verified fingerprint:
+
+```powershell
+.\deploy\private-access\trust-windows.ps1 `
+  -CertificatePath "$env:USERPROFILE\.cache\forge-lab\private-access\forge-local-root.crt" `
+  -ExpectedDerSha256 <SSH-verified-root-DER-SHA256>
+```
+
+Then open the full HTTPS URL. Do not click through a certificate warning as acceptance. A new client needs the same pinned public root. Some browsers maintain separate trust stores; inspect the actual browser result.
+
+## Verify and diagnose
+
+On Gateway Windows or WSL:
+
+```sh
+python3 scripts/verify-private-access.py --ca-file <pinned-public-root.crt> \
+  --output <nonsynced-cache>/private-access-check.json
+```
+
+The check uses real DNS and normal TLS chain/name validation against the selected root. It checks both services, TLS/SAN/lifetime, storefront, catalogue, readiness and five origin cases without creating an order. An empty trust store and a wrong TLS name must fail. Raw HTTP, Grafana, database, Prometheus, Tempo and API ports must be unreachable on Tailscale IPv4. This is a scoped route test, not an internet penetration test or tailnet ACL audit.
+
+1. **DNS:** Linux `getent ahosts mac-svr.tail4b0f9e.ts.net` or PowerShell `Resolve-DnsName`. Expected IPv4: `100.64.68.77`; office Wi-Fi is not a cross-site fallback.
+2. **Network:** `tailscale ping mac-svr`; check peer/VM status. Keep backend listeners private.
+3. **TLS:** inspect full hostname, pinned root, issuer, expiry and clock. WSL: `openssl s_client -connect mac-svr.tail4b0f9e.ts.net:443 -servername mac-svr.tail4b0f9e.ts.net -CAfile <root.crt> -verify_return_error -verify_hostname mac-svr.tail4b0f9e.ts.net`.
+4. **Proxy:** `systemctl status forge-ingress`; `journalctl -u forge-ingress`; `ss -lnt`. Admin uses a private Unix socket, not a TCP port.
+5. **Backend:** `curl -fsS http://127.0.0.1:8081/readyz`; `curl -fsS http://127.0.0.1:3000/api/health`; `sudo /opt/forge/bin/container-stack status`.
+6. **Writes:** compare the exact browser scheme/host/port with protected `public_origin`. Do not reflect Origin or trust client-supplied forwarding headers.
+
+Empty-trust-store and wrong-name controls are safe certificate failure drills that leave CA, DNS and services intact.
+
+## Renewal and recovery
+
+Caddy renews local leaf/intermediate certificates using its persistent CA. Default leaf lifetime is short; the client check fails below **one hour** remaining. This is on demand; no scheduler or automatic notification is claimed. Automatic renewal behavior is separate from an actually measured renewal test. Never delete state to renew a certificate. Public CA connectivity is unnecessary for issuance; the existing Tailscale network still has its normal connectivity requirements.
+
+The enabled systemd service starts after boot and retries if its Tailscale bind address is not ready. Startup configuration alone does not prove reboot recovery. Preserve `/var/lib/forge-ingress` and matching client trust. Full CA disaster recovery, offline root custody and revocation distribution remain later exercises; an online lab root is not an enterprise CA design.
+
+To stop HTTPS while retaining app/SSH/data:
+
+```sh
+sudo python3 <reviewed-source>/deploy/private-access/configure.py --disable
+```
+
+Reapply reviewed configuration to restore it. Remove Windows trust using the same script/file/fingerprint with `-Remove`; never delete other roots. After host loss, review the node identity and either securely recover the CA or explicitly enroll a new fingerprint on clients. Silently replacing trusted roots is not recovery.
+
+## Acceptance
+
+Implementation is in progress. Local origin tests pass; live rollout awaits a newly accepted signed candidate. No live TLS, browser, renewal or restart-persistence result is claimed by this initial runbook.

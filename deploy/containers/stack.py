@@ -75,6 +75,8 @@ def save(data):
     temp.replace(SETTINGS)
     env = f"FORGE_IMAGE={data['image']}\nFORGE_TEST_IMAGE={data['test_image']}\nFORGE_PORT={data['port']}\nFORGE_VOLUME={VOLUME}\nFORGE_SECRET_DIR={ROOT / 'secrets'}\n"
     env += "FORGE_OBS_DIR=/etc/forge/observability\nFORGE_TELEMETRY_ENDPOINT=" + ("http://collector:4318" if data.get("telemetry_enabled") else "") + "\n"
+    if data.get("public_origin"):
+        env += "COMMERCE_PUBLIC_ORIGIN=" + data["public_origin"] + "\n"
     temp = ROOT / ".env-next"
     temp.write_text(env)
     temp.chmod(0o640)

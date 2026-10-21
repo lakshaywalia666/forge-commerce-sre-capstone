@@ -52,7 +52,11 @@ func main() {
 		os.Exit(1)
 	}
 	defer shutdownTelemetry()
-	handler := commerce.Handler(store, logger, instanceID)
+	handler, err := commerce.HandlerWithPublicOrigin(store, logger, instanceID, os.Getenv("COMMERCE_PUBLIC_ORIGIN"))
+	if err != nil {
+		logger.Error(err.Error())
+		os.Exit(1)
+	}
 	if dir := os.Getenv("COMMERCE_STOREFRONT_DIR"); dir != "" {
 		var closeFiles func() error
 		handler, closeFiles, err = commerce.WithStorefront(handler, dir)

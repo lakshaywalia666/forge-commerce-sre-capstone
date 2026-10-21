@@ -1,0 +1,8 @@
+{
+  "version": "2.11.7",
+  "architecture": "arm64",
+  "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_linux_arm64.tar.gz",
+  "sha256": "d8fc6d179a5d283028a472a5618564f6ad8a86fed513e64f032b3b0b7cc45e42",
+  "checksums_url": "https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_checksums.txt",
+  "checksums_sha256": "5d27b76b95f496638d79208c55250317b8755fd9e90005f7466aa32956944a90"
+}

@@ -157,6 +157,52 @@ func TestIntegration(t *testing.T) {
 		}
 		return response.StatusCode, decoded, err
 	}
+	t.Run("https_origin_preserves_checkout_and_retry_boundary", func(t *testing.T) {
+		origin := "https://forge.example.test"
+		h, err := HandlerWithPublicOrigin(store, slog.New(slog.NewTextHandler(io.Discard, nil)), "https-integration", origin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		https := httptest.NewTLSServer(h)
+		defer https.Close()
+		client := https.Client()
+		client.Timeout = 20 * time.Second
+		id := product(t, 2)
+		body, _ := json.Marshal(OrderInput{Items: []ItemInput{{id, 1}}})
+		var orderID string
+		for _, tc := range []struct {
+			origin string
+			status int
+		}{
+			{"https://untrusted.example", 403}, {origin, 201}, {origin, 200},
+			{origin + ".evil.example", 403},
+		} {
+			r, _ := http.NewRequest(http.MethodPost, https.URL+"/api/v1/orders", bytes.NewReader(body))
+			r.Header.Set("Origin", tc.origin)
+			r.Header.Set("Content-Type", "application/json")
+			r.Header.Set("Idempotency-Key", "https-browser-retry")
+			r.Header.Set("X-Forwarded-Host", "untrusted.example")
+			response, err := client.Do(r)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var decoded orderResponse
+			err = json.NewDecoder(response.Body).Decode(&decoded)
+			response.Body.Close()
+			if err != nil || response.StatusCode != tc.status {
+				t.Fatalf("HTTPS checkout status=%d want=%d err=%v", response.StatusCode, tc.status, err)
+			}
+			if tc.status == 201 {
+				orderID = decoded.Order.ID
+			}
+			if tc.status == 200 && (orderID == "" || decoded.Order.ID != orderID || !decoded.Idempotency.Replayed) {
+				t.Fatal("HTTPS retry did not return the original receipt")
+			}
+		}
+		if stock(t, id) != 1 {
+			t.Fatal("Rejected origins or HTTPS retry consumed extra inventory")
+		}
+	})
 	t.Run("concurrent_last_item_has_exactly_one_winner", func(t *testing.T) {
 		id := product(t, 1)
 		input := OrderInput{Items: []ItemInput{{id, 1}}}
