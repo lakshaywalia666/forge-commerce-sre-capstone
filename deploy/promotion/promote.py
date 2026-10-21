@@ -15,10 +15,9 @@ import socket
 import stat
 import subprocess
 import sys
-import tarfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import digest, inspect_oci, require, safe_file, write_json
+from common import digest, oci_identity, require, safe_file, verify_loaded_image, write_json
 from verify import verify_bundle
 
 ROOT = Path('/opt/forge/promotion')
@@ -59,14 +58,6 @@ def source_schema(candidate):
     selected = {name[len(prefix):]: checksum for name, checksum in files.items() if name.startswith(prefix + 'migrations/') and name.endswith('.sql')}
     require(bool(selected), 'Source migration inventory is empty')
     return selected
-
-
-def config_id(archive, platform):
-    # inspect_oci verifies every referenced blob before this descriptor is used.
-    images = inspect_oci(archive)
-    with tarfile.open(archive) as contents:
-        manifest = json.load(contents.extractfile('blobs/sha256/' + images[platform]['digest'][7:]))
-    return manifest['config']['digest']
 
 
 def copy_candidate(source, destination):
@@ -111,10 +102,12 @@ def plan_release(args, stack):
     copy_candidate(args.bundle, candidate)
     verify(candidate, plan)
     require(schema(stack) == source_schema(candidate), 'Patch promotion requires exactly the applied migration checksums; schema changes need a separate expand/contract procedure')
-    plan.update(previous=stack.config(), settings_hashes=settings_hash(stack), trusted_key_sha256=digest(ROOT / 'lab.pub'), schema=source_schema(candidate), image=config_id(candidate / 'app.oci.tar', 'linux/arm64'), test_image=config_id(candidate / 'tests.oci.tar', 'linux/arm64'), state='planned')
+    app = oci_identity(candidate / 'app.oci.tar', 'linux/arm64')
+    tests = oci_identity(candidate / 'tests.oci.tar', 'linux/arm64')
+    plan.update(previous=stack.config(), settings_hashes=settings_hash(stack), trusted_key_sha256=digest(ROOT / 'lab.pub'), schema=source_schema(candidate), image=app['index'], test_image=tests['index'], app_identity=app, test_identity=tests, state='planned')
     write_json(folder / 'plan.json', plan)
     print('VERIFIED PLAN:', identity, flush=True)
-    print('Release:', plan['release_sha256'], 'ARM64 config:', plan['image'], flush=True)
+    print('Release:', plan['release_sha256'], 'image index:', plan['image'], 'ARM64 config:', app['config'], flush=True)
     print('No running containers or live settings were changed.', flush=True)
     return plan
 
@@ -161,10 +154,12 @@ def apply_release(args, stack):
     verify(folder / 'bundle', plan)
     require(settings_hash(stack) == plan['settings_hashes'] and stack.config() == plan['previous'], 'Live settings changed after planning; refusing stale plan')
     require(schema(stack) == plan['schema'], 'Applied migration history changed after planning')
-    for name, expected in (('app.oci.tar', plan['image']), ('tests.oci.tar', plan['test_image'])):
-        require(config_id(folder / 'bundle' / name, 'linux/arm64') == expected, 'Planned OCI config identity changed')
+    for name, expected in (('app.oci.tar', plan['app_identity']), ('tests.oci.tar', plan['test_identity'])):
+        require(oci_identity(folder / 'bundle' / name, 'linux/arm64') == expected, 'Planned OCI platform identity changed')
         stack.run(['docker', 'image', 'load', '--input', folder / 'bundle' / name])
-        require(stack.image_id(expected) == expected, 'Loaded image does not match the verified immutable config ID')
+        loaded = json.loads(stack.read(['docker', 'image', 'inspect', expected['index']]))[0]
+        verify_loaded_image(loaded, expected)
+        require(stack.image_id(expected['index']) == expected['index'], 'Loaded image does not match the verified immutable index ID')
 
     def checkpoint(state, **values):
         plan.update(values, state=state, updated_at=datetime.now(timezone.utc).isoformat())

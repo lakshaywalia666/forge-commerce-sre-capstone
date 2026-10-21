@@ -8,6 +8,8 @@ import shutil
 import socket
 import subprocess
 
+from common import oci_identity, verify_loaded_image
+
 
 def main():
     root = Path.cwd().resolve()
@@ -22,10 +24,9 @@ def main():
         if checksum != receipt["files"][name]:
             raise SystemExit("Transferred archive digest mismatch")
         subprocess.run(["docker", "image", "load", "--input", str(root / name)], check=True)
-    for image in (receipt["app"], receipt["tests"]):
-        architecture = subprocess.check_output(["docker", "image", "inspect", "--format", "{{.Architecture}}", image], text=True).strip()
-        if architecture != "arm64":
-            raise SystemExit("Expected native ARM64 test images")
+    for image, name in ((receipt["app"], "app.oci.tar"), (receipt["tests"], "tests.oci.tar")):
+        loaded = json.loads(subprocess.check_output(["docker", "image", "inspect", image]))[0]
+        verify_loaded_image(loaded, oci_identity(root / name, "linux/arm64"))
     subprocess.run(["bash", "scripts/test-container-native.sh", receipt["app"], receipt["tests"]], check=True, timeout=1200)
     (root / "verified.json").write_text(json.dumps({"platform": "linux/arm64", "files": receipt["files"], "disposable_acceptance_passed": True}, indent=2) + "\n")
     # Only the two exact newly transferred archives are removed, never images,

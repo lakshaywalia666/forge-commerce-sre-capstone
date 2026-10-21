@@ -25,6 +25,15 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 1
+      - name: Check required ARM64 lab availability
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          config = subprocess.check_output(['ssh', '-G', 'forge-mac'], text=True)
+          if 'hostname 100.64.68.77\n' not in config:
+              raise SystemExit('forge-mac must use its pinned Tailscale address')
+          subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', 'forge-mac', 'test "$(hostname)" = mac-svr && test "$(uname -m)" = aarch64'], check=True)
+          PY
       - name: Install checksum-pinned tools
         run: python3 ci/install-tools.py
       - name: Build, test both architectures, scan and sign

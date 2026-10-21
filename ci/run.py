@@ -77,6 +77,7 @@ class Pipeline:
             self.step("load-" + name, ["docker", "image", "load", "--input", self.bundle / (name + ".oci.tar")])
         images = inspect_oci(self.bundle / "app.oci.tar")
         require(all(image["provenance"] for image in images.values()), "BuildKit provenance missing for a platform")
+        self.step("loaded-image-identity", [sys.executable, "ci/test_image_identity.py", self.bundle / "app.oci.tar", self.bundle / "tests.oci.tar"])
         layout = self.work / "runtime-oci-layout"
         layout.mkdir()
         with tarfile.open(self.bundle / "app.oci.tar", "r:*") as archive:
@@ -114,7 +115,7 @@ class Pipeline:
         write_json(receipt, {"app": self.app, "tests": self.tests, "files": {name: digest(self.bundle / name) for name in ("app.oci.tar", "tests.oci.tar")}})
         for name in ("app.oci.tar", "tests.oci.tar"):
             self.step("arm-transfer-" + name.split(".")[0], ["scp", self.bundle / name, "forge-mac:" + remote + "/" + name], timeout=1200)
-        for origin, destination in ((receipt, "receipt.json"), (self.source / "ci/arm-acceptance.py", "arm-acceptance.py"), (self.source / "scripts/test-container-native.sh", "scripts/test-container-native.sh"), (self.source / "deploy/containers/broker_config.py", "deploy/containers/broker_config.py")):
+        for origin, destination in ((receipt, "receipt.json"), (self.source / "ci/arm-acceptance.py", "arm-acceptance.py"), (self.source / "ci/common.py", "common.py"), (self.source / "scripts/test-container-native.sh", "scripts/test-container-native.sh"), (self.source / "deploy/containers/broker_config.py", "deploy/containers/broker_config.py")):
             self.step("arm-transfer-" + Path(destination).stem, ["scp", origin, "forge-mac:" + remote + "/" + destination])
         self.step("integration-arm64", ["ssh", "-o", "ServerAliveInterval=20", "forge-mac", "cd " + remote + " && python3 arm-acceptance.py"], timeout=1500)
         self.step("arm-receipt", ["scp", "forge-mac:" + remote + "/verified.json", self.bundle / "arm-verified.json"])

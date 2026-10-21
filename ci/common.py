@@ -128,3 +128,26 @@ def inspect_oci(path):
         for image in images.values():
             image["provenance"] = any(s.get("predicateType") in ("https://slsa.dev/provenance/v0.2", "https://slsa.dev/provenance/v1") and any(subject.get("digest", {}).get("sha256") == image["digest"][7:] for subject in s.get("subject", [])) for s in statements)
         return images
+
+
+def oci_identity(path, platform):
+    """Bind a containerd image index to its native manifest/config/layers."""
+    images = inspect_oci(path)
+    require(platform in images, "Native platform is missing from the OCI archive")
+    with tarfile.open(path, "r:*") as archive:
+        index = json.load(archive.extractfile("index.json"))
+        require(len(index["manifests"]) == 1, "Expected exactly one named multi-platform OCI index")
+        descriptor = index["manifests"][0]
+        require(descriptor["mediaType"] == "application/vnd.oci.image.index.v1+json", "Expected a multi-platform image index")
+        manifest = json.load(archive.extractfile("blobs/sha256/" + images[platform]["digest"][7:]))
+        configuration = json.load(archive.extractfile("blobs/sha256/" + manifest["config"]["digest"][7:]))
+    return {"index": descriptor["digest"], "manifest": images[platform]["digest"], "config": manifest["config"]["digest"], "architecture": configuration["architecture"], "os": configuration["os"], "user": configuration["config"].get("User"), "entrypoint": configuration["config"].get("Entrypoint"), "diff_ids": configuration["rootfs"]["diff_ids"]}
+
+
+def verify_loaded_image(image, expected):
+    # Docker's containerd store exposes the named OCI index as .Id; this is
+    # distinct from both the native platform manifest and its config digest.
+    require(image.get("Id") == expected["index"] and image.get("Descriptor", {}).get("digest") == expected["index"], "Loaded Docker image index differs from the verified archive")
+    require(image.get("Architecture") == expected["architecture"] and image.get("Os") == expected["os"], "Loaded Docker image platform differs from the verified archive")
+    require(image.get("Config", {}).get("User") == expected["user"] and image.get("Config", {}).get("Entrypoint") == expected["entrypoint"], "Loaded Docker image runtime configuration differs from the verified archive")
+    require(image.get("RootFS", {}).get("Layers") == expected["diff_ids"], "Loaded Docker image layers differ from the verified native config")
