@@ -1,0 +1,36 @@
+---
+# Deliberately limited to Ubuntu 26.04; review compatibility before broadening.
+forge_supported_release: '26.04'
+forge_docker_signer_sha256: 1500c1f56fa9e26b9b8f42452a553675796ade0807cdce11975eb98170b3a570
+forge_docker_packages:
+  - docker-ce=5:29.9.1-1~ubuntu.26.04~resolute
+  - docker-ce-cli=5:29.9.1-1~ubuntu.26.04~resolute
+  - containerd.io=2.4.2-2~ubuntu.26.04~resolute
+  - docker-buildx-plugin=0.38.0-1~ubuntu.26.04~resolute
+  - docker-compose-plugin=5.6.0-1~ubuntu.26.04~resolute
+forge_base_packages:
+  - acl
+  - ca-certificates
+  - curl
+  - dnsutils
+  - git
+  - iproute2
+  - iputils-ping
+  - jq
+  - lsof
+  - make
+  - openssh-server
+  - python3-apt
+  - python3-debian
+  - rsync
+  - shellcheck
+  - strace
+  - tcpdump
+  - tree
+  - unzip
+forge_docker_daemon:
+  log-driver: local
+  log-opts:
+    max-size: 10m
+    max-file: '3'
+  live-restore: true

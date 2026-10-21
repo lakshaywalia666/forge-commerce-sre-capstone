@@ -4,6 +4,8 @@
 
 **Current runtime:** follow [CONTAINERS.md](CONTAINERS.md) for the commerce container profile. The access/tunnel and host prerequisite instructions here still apply. Native deployment, logs and incident commands below document the earlier systemd profile. After cutover its API is disabled and its database is a retained pre-cutover archive. `verify` and `backup-restore` route to the primary container profile; native `deploy` and `exercise` refuse to revive the retired path.
 
+**Host automation and storage update, 2026-10-21:** the [Ansible baseline and clean-VM recovery profile](HOST-AUTOMATION.md) versions the current host configuration separately from the historical Bash bootstrap. At the user's request, the existing root LV was grown online from 28.47 to 56.95 GiB after a verified off-host database copy; root free space increased from 6.1 to 33 GiB. The 60 GiB virtual disk was not changed. Earlier unallocated-LVM/storage readings below are historical.
+
 The selected workflow is Gateway development and tests -> ARM64 build -> SSH upload over Tailscale -> root-owned release -> systemd service -> health, order/retry, restart and restore checks. The application is synthetic commerce: three catalogue products, real PostgreSQL inventory/orders and fake goods. No personal data or payments belong here.
 
 ## Access and packet path

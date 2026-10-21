@@ -5,3 +5,4 @@
 *.py text eol=lf
 # CI verifies exact checkout bytes against Git blobs, including launchers.
 *.cmd text eol=lf
+infra/ansible/** text eol=lf

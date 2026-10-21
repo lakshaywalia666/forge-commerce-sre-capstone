@@ -1,0 +1,19 @@
+---
+- name: Install the container controller without activating or resetting a workload
+  ansible.builtin.copy:
+    src: '{{ playbook_dir }}/../../deploy/containers/stack.py'
+    dest: /opt/forge/bin/container-stack
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Install the controller support modules
+  ansible.builtin.copy:
+    src: '{{ playbook_dir }}/../../deploy/containers/{{ item }}'
+    dest: '/opt/forge/bin/{{ item }}'
+    owner: root
+    group: root
+    mode: '0644'
+  loop:
+    - broker_config.py
+    - observability_config.py

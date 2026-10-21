@@ -92,9 +92,25 @@ The root helper's first `enable-telemetry APP_IMAGE TEST_IMAGE STAGED_SOURCE` ac
 | Collector | 192 MiB | In-memory bounded buffering; no retained queue |
 | Prometheus | 384 MiB | Named volume; 24-hour / 256 MB TSDB retention |
 | Tempo | 512 MiB | Named volume; local WAL/blocks, six-hour block retention |
-| Grafana | 384 MiB | Named volume; provisioned dashboard/datasources |
+| Grafana | 768 MiB; Go soft limit 320 MiB | Named volume; provisioned dashboard/datasources |
 
-Each receives 0.5 CPU and 128 PIDs, runs non-root with read-only root, dropped capabilities and restart policy. Logical retention is not a filesystem quota: WAL, active blocks, cleanup intervals and image/build caches can use extra disk. This is one VM and one failure domain. Monitor disk space and measure overhead; no HA or production capacity is implied. Business backup/restore remains separate from short-lived telemetry storage.
+Grafana receives one CPU; the other monitoring services receive 0.5 CPU each. All retain 128 PIDs, non-root execution, read-only root, dropped capabilities and restart policy. Logical retention is not a filesystem quota: WAL, active blocks, cleanup intervals and image/build caches can use extra disk. This is one VM and one failure domain. Monitor disk space and measure overhead; no HA or production capacity is implied. Business backup/restore remains separate from short-lived telemetry storage.
+
+## Grafana memory incident — 21 October 2026
+
+The kernel recorded a **memory-cgroup OOM kill** of Grafana at `2026-10-21T08:49:36Z`; Docker restarted that container once. Its original 384 MiB cap was too small for the observed process/mapped-file demand. The Mac still had approximately 9 GiB available, so adding VM RAM or disk was not the remedy. `State.OOMKilled` was false on the subsequently running container; the kernel journal and restart history established the earlier cause.
+
+An initial 512 MiB / one-CPU candidate with `GOMEMLIMIT=320MiB` passed 84 real dashboard query results without an OOM/restart, but cgroup usage stayed near 512 MiB. Subsequent inspection showed 2,182 hard-limit charge/reclaim events, roughly 308 MiB anonymous memory and 189 MiB file-backed memory. The final configuration gives Grafana **768 MiB hard memory, one CPU and a 320 MiB Go soft limit**, retaining its existing data volume. Only Grafana is recreated; the other eight container IDs and all ten business-table fingerprints are checked unchanged.
+
+Grafana's [installation guidance](https://grafana.com/docs/grafana/latest/setup-grafana/installation/) recommends at least 512 MB and one CPU; actual needs depend on workload. Go's [memory limit](https://go.dev/doc/gc-guide) is best effort and covers runtime-managed memory rather than every byte charged to a container. Leave measured headroom for other memory and do not treat a soft limit as an OOM guarantee.
+
+The repeatable read-only smoke test is `experiments/observability/check-grafana-budget.py`. Run its staged copy on the Mac as the authorized Docker operator. It queries every provisioned PromQL target in six bounded batches over 30 minutes of history, verifies actual Go/cgroup limits, samples anonymous/file/peak memory and hard-limit/OOM counters, checks restart identity, and verifies the business API remains ready. Missing series can be valid; query errors are not accepted. It records a timestamped receipt under `/srv/forge/artifacts`. This is a short workload check, not a long-running soak or a certification of peak capacity.
+
+Final 768 MiB candidate acceptance: **84 query results passed**, peak cgroup charge **678.7 MiB**, current charge about 677.4 MiB at the final sample, **zero hard-limit events, zero OOM kills and zero restarts** during this check. The live Go metric reported the selected 320 MiB soft limit. All other eight container IDs, the Grafana data volume and database fingerprint `509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8` were preserved. These measurements define this bounded lab result; they do not guarantee headroom for larger workloads.
+
+Configuration receipt: `/srv/forge/artifacts/grafana-memory-20261021T092305Z.json`. Query/cgroup receipt: `/srv/forge/artifacts/grafana-memory-query-check-20261021T092545Z.json`. The initial 512 MiB comparison remains in `grafana-memory-query-check-20261021.json`. Copies are under Gateway `C:\Users\hello\.cache\forge-lab\host-automation`. Previous root-owned Compose files remain under `/var/backups/forge/observability/<rollout-id>`. No application image, database, mounted credential or public listener was changed.
+
+Public configuration rollout uses the existing `/run/lock/forge-container-stack.lock`. Validate the combined base/monitoring Compose model before installation, preserve the prior root-owned file, and require the only resolved changes to be Grafana's reviewed budget fields. After selecting the root-owned public file, `docker compose ... up -d --no-deps --pull never --wait grafana` recreates that service alone. Do not use `container-stack up` for this targeted adjustment, change mounted credentials, reset a volume or restore an older database. Roll back the configuration/service selection if readiness fails.
 
 ## Image scan findings
 

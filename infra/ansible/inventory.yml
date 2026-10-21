@@ -1,0 +1,14 @@
+---
+all:
+  children:
+    forge_hosts:
+      hosts:
+        mac-svr:
+          ansible_host: forge-mac
+          ansible_user: lw
+          # The pinned controller cannot read sudo-rs's PAM password prompt.
+          ansible_become_exe: /usr/bin/sudo.ws
+          forge_expected_hostname: mac-svr
+          forge_expected_architecture: aarch64
+          forge_operator: lw
+          forge_disposable: false

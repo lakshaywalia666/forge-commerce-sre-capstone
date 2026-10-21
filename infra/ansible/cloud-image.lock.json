@@ -1,0 +1,10 @@
+{
+  "format": "forge-rebuild-image-v1",
+  "release": "Ubuntu Minimal 26.04 / 20260908",
+  "architecture": "amd64",
+  "url": "https://cloud-images.ubuntu.com/minimal/releases/resolute/release-20260908/ubuntu-26.04-minimal-cloudimg-amd64.img",
+  "sha256": "c0c48d8f774eaef2ded8680cc310c772b52eb5ce4f136b2d16db68a0194baf13",
+  "checksum_manifest": "SHA256SUMS",
+  "checksum_signature": "SHA256SUMS.gpg",
+  "trust_keyring": "/usr/share/keyrings/ubuntu-cloudimage-keyring.gpg"
+}

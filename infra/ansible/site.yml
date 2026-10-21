@@ -1,0 +1,109 @@
+---
+- name: Converge the dedicated Forge Ubuntu host baseline
+  hosts: forge_hosts
+  become: true
+  gather_facts: true
+  any_errors_fatal: true
+  serial: 1
+  vars_files:
+    - vars.yml
+  pre_tasks:
+    - name: Require an explicitly selected Ubuntu host and architecture
+      tags: [always]
+      ansible.builtin.assert:
+        that:
+          - forge_expected_hostname is defined
+          - forge_expected_architecture is defined
+          - ansible_facts['hostname'] == forge_expected_hostname
+          - ansible_facts['architecture'] == forge_expected_architecture
+          - ansible_facts['distribution'] == 'Ubuntu'
+          - ansible_facts['distribution_version'] == forge_supported_release
+          - ansible_facts['service_mgr'] == 'systemd'
+          - ansible_facts['architecture'] in ['aarch64', 'x86_64']
+          - forge_operator == 'lw'
+          - forge_disposable is boolean
+        fail_msg: Wrong target or unsupported OS; no host configuration has been changed.
+
+    - name: Read the existing operator and service accounts
+      tags: [always]
+      ansible.builtin.getent:
+        database: passwd
+
+    - name: Refuse to repurpose an unexpected account
+      tags: [always]
+      ansible.builtin.assert:
+        that:
+          - forge_operator in ansible_facts['getent_passwd']
+          - >-
+            'forge' not in ansible_facts['getent_passwd'] or
+            (ansible_facts['getent_passwd']['forge'][1] | int < 1000 and
+            ansible_facts['getent_passwd']['forge'][5] == '/usr/sbin/nologin')
+
+    - name: Inventory package names before adopting Docker
+      tags: [always]
+      ansible.builtin.package_facts:
+        manager: apt
+
+    - name: Refuse conflicting container engines without removing packages
+      tags: [always]
+      ansible.builtin.assert:
+        that:
+          - >-
+            ['docker.io', 'docker-compose', 'docker-compose-v2', 'docker-buildx',
+            'podman-docker', 'containerd', 'runc'] |
+            intersect(ansible_facts['packages'].keys() | list) | length == 0
+
+  tasks:
+    - name: Converge accounts and protected directories
+      ansible.builtin.import_tasks: tasks/baseline.yml
+
+    - name: Converge the official pinned Docker installation
+      ansible.builtin.import_tasks: tasks/docker.yml
+
+    - name: Install versioned container maintenance helpers
+      ansible.builtin.import_tasks: tasks/helpers.yml
+
+    - name: Apply validated configuration handlers before verification
+      ansible.builtin.meta: flush_handlers
+
+    - name: Validate the complete SSH configuration
+      ansible.builtin.command: /usr/sbin/sshd -t
+      changed_when: false
+      check_mode: false
+
+    - name: Validate the selected Docker daemon configuration
+      ansible.builtin.command: dockerd --validate --config-file=/etc/docker/daemon.json
+      changed_when: false
+      check_mode: false
+
+    - name: Check the Docker socket without exposing it over TCP
+      ansible.builtin.command: docker info --format '{{ '{{' }}.ServerVersion{{ '}}' }}'
+      changed_when: false
+      check_mode: false
+
+    - name: Read the service account group membership
+      ansible.builtin.command: id -nG forge
+      register: forge_service_groups
+      changed_when: false
+      check_mode: false
+
+    - name: Require the application account to remain outside the Docker group
+      ansible.builtin.assert:
+        that:
+          - "'docker' not in forge_service_groups.stdout.split()"
+
+  handlers:
+    - name: Reload SSH
+      ansible.builtin.systemd_service:
+        name: ssh.service
+        state: reloaded
+
+    - name: Restart journald
+      ansible.builtin.systemd_service:
+        name: systemd-journald.service
+        state: restarted
+
+    - name: Restart Docker
+      ansible.builtin.systemd_service:
+        name: docker.service
+        state: restarted

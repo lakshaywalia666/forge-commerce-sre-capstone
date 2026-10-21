@@ -53,6 +53,7 @@ services:
     image: grafana/grafana:13.2.4@sha256:dbbc38ea21103cefb50396340cd88afec779c7e070b0a7bf5a75b4ce46651d3f
     user: '472:472'
     environment:
+      GOMEMLIMIT: 320MiB
       GF_AUTH_ANONYMOUS_ENABLED: 'true'
       GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
       GF_AUTH_DISABLE_LOGIN_FORM: 'true'
@@ -72,8 +73,8 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    mem_limit: 384m
-    cpus: 0.5
+    mem_limit: 768m
+    cpus: 1.0
     pids_limit: 128
     restart: unless-stopped
     networks: [frontend, telemetry]

@@ -1,6 +1,6 @@
 # Forge Lab: final learning capstone
 
-Finalized: 2026-10-19. Purpose: learning and engineering evidence. Updated 2026-10-20: dashboard/demo API, real PostgreSQL orders/inventory, storefront and multi-platform containers are implemented, followed by [transactional outbox/RabbitMQ/fake payments](PAYMENTS.md). The Mac has build/automation/security prerequisites and failure/recovery evidence. Full platform enrollment, telemetry, cluster profiles and independent recovery remain pending. See [CONTAINERS.md](CONTAINERS.md) and [MAC-SERVER.md](MAC-SERVER.md).
+Finalized: 2026-10-19. Purpose: learning and engineering evidence. Updated 2026-10-21: the real storefront, PostgreSQL orders/inventory, durable fake payments, metrics/traces, signed native AMD64/ARM64 GitHub CI and guarded Mac patch delivery have working acceptance evidence. Independent database/API restoration and the [Ansible baseline with a fresh-VM rehearsal](HOST-AUTOMATION.md) are implemented slices. The separate platform dashboard remains a demo. Full platform enrollment, Kubernetes/GitOps, identity/secrets services, ARM64 host/key recovery and PITR remain pending. See [CONTAINERS.md](CONTAINERS.md), [DELIVERY.md](DELIVERY.md) and [MAC-SERVER.md](MAC-SERVER.md).
 
 ## 1. What we are building
 

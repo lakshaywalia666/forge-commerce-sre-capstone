@@ -1,0 +1,103 @@
+---
+- name: Create signed repository and daemon configuration directories
+  ansible.builtin.file:
+    path: '{{ item }}'
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  loop:
+    - /etc/apt/keyrings
+    - /etc/docker
+
+- name: Inspect the installed Docker repository key
+  ansible.builtin.stat:
+    path: /etc/apt/keyrings/docker.asc
+    checksum_algorithm: sha256
+  register: forge_docker_key
+
+- name: Fetch the hash-pinned official Docker repository key
+  ansible.builtin.get_url:
+    url: https://download.docker.com/linux/ubuntu/gpg
+    dest: /etc/apt/keyrings/docker.asc
+    checksum: 'sha256:{{ forge_docker_signer_sha256 }}'
+    owner: root
+    group: root
+    mode: '0644'
+  when: not forge_docker_key.stat.exists or forge_docker_key.stat.checksum != forge_docker_signer_sha256
+
+- name: Install the official architecture-specific Docker apt source
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/docker.sources
+    content: |
+      Types: deb
+      URIs: https://download.docker.com/linux/ubuntu
+      Suites: resolute
+      Components: stable
+      Architectures: {{ 'arm64' if ansible_facts['architecture'] == 'aarch64' else 'amd64' }}
+      Signed-By: /etc/apt/keyrings/docker.asc
+    owner: root
+    group: root
+    mode: '0644'
+  register: forge_docker_repository
+
+- name: Install the reviewed Docker package versions
+  ansible.builtin.apt:
+    name: '{{ forge_docker_packages }}'
+    state: present
+    update_cache: '{{ forge_docker_repository.changed }}'
+    install_recommends: false
+    lock_timeout: 180
+
+- name: Record the reviewed package lock for manual maintenance compatibility
+  ansible.builtin.copy:
+    dest: /etc/forge/docker-packages.txt
+    content: "{{ forge_docker_packages | join('\n') }}\n"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Inspect existing Docker configuration
+  ansible.builtin.stat:
+    path: /etc/docker/daemon.json
+  register: forge_daemon_file
+
+- name: Read existing Docker configuration without logging its contents
+  ansible.builtin.slurp:
+    src: /etc/docker/daemon.json
+  register: forge_existing_daemon
+  no_log: true
+  when: forge_daemon_file.stat.exists
+
+- name: Require review before replacing an unfamiliar live daemon configuration
+  ansible.builtin.assert:
+    that:
+      - forge_disposable | bool or not forge_daemon_file.stat.exists or (forge_existing_daemon.content | b64decode | from_json) == forge_docker_daemon
+    fail_msg: Existing live Docker settings differ; review rather than overwrite unrelated settings.
+
+- name: Install validated bounded logs and live restore without a TCP listener
+  ansible.builtin.copy:
+    dest: /etc/docker/daemon.json
+    content: |
+      {
+        "log-driver": "local",
+        "log-opts": { "max-size": "10m", "max-file": "3" },
+        "live-restore": true
+      }
+    owner: root
+    group: root
+    mode: '0644'
+    validate: dockerd --validate --config-file=%s
+  notify: Restart Docker
+
+- name: Enable and start the Docker service
+  ansible.builtin.systemd_service:
+    name: docker.service
+    enabled: true
+    state: started
+
+- name: Grant the explicitly authorized operator Docker access
+  ansible.builtin.user:
+    name: '{{ forge_operator }}'
+    groups: docker
+    append: true
