@@ -152,12 +152,54 @@ operator directory to accommodate Windows SCP source directory modes.
 
 ## Acceptance
 
-The real workload has reached Healthy/Synced. Recorded live controls passed RBAC,
-restricted admission, quota rejection, allowed/denied network paths, checkout
-idempotency, two-attempt payment retry, stock correctness, API pod replacement,
-replica drift repair, bad-readiness detection with serving replicas retained,
-GitOps repair, and database pod/PVC recovery. Final corrected whole-node recovery
-and new-commit delivery are being verified; no full M5 completion claim is made.
+The corrected profile passed its recorded acceptance on **21 October 2026**.
+The last check completed at `18:17:39 UTC`; Argo reports Healthy/Synced at local
+Git commit `3d61ccaf99f09beddf439f92e24452a386b86453`.
+
+| Live exercise | Recorded result |
+| --- | --- |
+| Observer RBAC | Pod reads allowed; secrets, deployment deletion and exec denied |
+| Server admission | Root pod and excess CPU reservations rejected by real admission/quota checks |
+| Network boundaries | Verifier-to-API allowed; untrusted-to-API and verifier-to-DB/broker/host SSH denied |
+| Real commerce | Synthetic checkout replay preserved one order; stock decremented once; fake payment succeeded in two attempts |
+| API pod loss | Deployment replaced the deleted pod |
+| Manual replica drift | Argo restored the desired two replicas |
+| Faulty readiness rollout | ProgressDeadlineExceeded detected; two old ready replicas served 30 catalogue checks; GitOps restored the desired probe |
+| New Git delivery | Candidate `579ea931e8b0570cb35d3742b98b609dcc57b0b7` deployed its revision; baseline returned through commit `3d61ccaf99f09beddf439f92e24452a386b86453` without business-data changes |
+| Database pod recreation | Same PVC retained; all ten tables matched |
+| Whole K3s node restart | Recovered in an observed 32.37 seconds; all ten tables matched |
+| Primary preservation | All nine Compose container IDs/restart counts and the ten-table primary fingerprint remained unchanged |
+
+The Kubernetes data fingerprint after recovery is
+`a33a9b5aeb4e22947afe76ef701dc2a8b16a36a6cb07e6007bb6da3d88bca70b`.
+The primary fingerprint remains
+`509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8`.
+The 32.37-second observation measures one node-restart rehearsal; it is not an
+RTO guarantee, capacity result or host-loss/HA demonstration.
+
+A repeat bootstrap preserved **all 12 running pod UIDs and all three PVC UIDs**,
+retained the same local Git commit and preserved the primary observation.
+[Credential-free evidence and receipt hashes](evidence/kubernetes-2026-10-21.json)
+include the CI identity, controlled checks, repeat convergence and scan counts.
+
+The SSH connection was interrupted during the final recovery portion. Completed
+controls and Git delivery were preserved in the report; the recovery portion was
+resumed with a persistent log, independently guarded primary observation and an
+explicit resume marker. The earlier failed restart report was not overwritten
+with a fabricated pass. Final `acceptance.json` identifies this resumed sequence.
+
+Implementation commit `72a4a6bb8c187003c7cffeb54abb4655db9f7048` passed complete
+GitHub-triggered CI run `20261021T181411Z-6ad91857`: native AMD64/ARM64 suites,
+application scans/SBOMs, signatures, rejection controls and the new real Helm/
+manifest controls. The source digest is
+`7411dd28af8223a1c20a3c9c5bd13a6ce75c7f9ff029b54073b6f326d376c8a1`;
+signed release digest is
+`a7aef1fe5528af5959dbaeca4a161740675a1a1061ac57f518124fb5fd42c74f`.
+OPA now rejects candidate evidence missing or failing the Kubernetes gate.
+This candidate was not promoted over primary Compose. Both Kubernetes and primary
+continue to run the previously signed/promoted `62fd489` application; cluster
+signature admission and an independently authorized signer remain future work.
+No full M5 completion claim is made.
 
 Run the controlled exercises only against this separate synthetic profile:
 

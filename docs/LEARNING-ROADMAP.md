@@ -2,9 +2,10 @@
 
 Kubernetes progress, late 21 October 2026: an isolated ARM64 K3s/containerd profile
 now runs the real workload through Helm and Argo CD Core with a local Git source.
-Live permission, admission, network, commerce, drift/rollout and PVC checks passed;
-corrected full-node recovery and new-commit delivery acceptance are in progress.
-Vendor-image findings remain open. See [the Kubernetes runbook](KUBERNETES.md).
+Live permission, admission, network, commerce, drift/rollout, new-commit delivery,
+PVC recovery and corrected whole-node recovery checks passed. Full native CI for
+`72a4a6b` also passed. Vendor-image findings remain open.
+See [the Kubernetes runbook](KUBERNETES.md).
 This is a substantive M5 slice, not full M5 or capstone completion.
 
 Private access update, evening of 21 October 2026: [MagicDNS/local-CA HTTPS](PRIVATE-ACCESS.md) now serves Forge Supply and Grafana. Windows/WSL TLS, origin/route rejection, repeat convergence and proxy restart checks passed, with a final zero-change Ansible check. Signed `62fd489` passed full native CI and promoted after correcting the stale Grafana budget verifier. One proxy advisory remains documented. Full CA recovery/rotation, observed renewal and multi-user identity remain separate; earlier pending-HTTPS statements below are historical. Kubernetes/GitOps is the next substantive runtime profile.

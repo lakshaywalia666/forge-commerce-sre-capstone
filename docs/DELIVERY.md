@@ -1,5 +1,14 @@
 # GitHub CI and verified patch delivery
 
+**Kubernetes implementation candidate:** `72a4a6bb8c187003c7cffeb54abb4655db9f7048`
+passed full run `20261021T181411Z-6ad91857`. CI transfers its exact snapshotted chart
+to the ARM64 test directory, runs real Helm/manifest controls and requires that
+gate in candidate OPA policy. This candidate was not promoted over the primary
+Compose application. The separate [Kubernetes profile](KUBERNETES.md) reuses the
+previously verified `62fd489` runtime; its local Git publication is an explicit
+operator action, followed by automatic Argo reconciliation. No Kubernetes
+signature-admission or automatic GitHub-to-cluster publication claim is made.
+
 Forge uses the private repository [lakshaywalia666/forge](https://github.com/lakshaywalia666/forge). GitHub stores code and coordinates jobs; Gateway Ubuntu WSL executes them. The Mac receives synthetic artifacts through `forge-mac`, pinned to Tailscale `100.64.68.77`, whether at home or the office. LAN DHCP is never a replacement connection target.
 
 **Latest patch, evening of 21 October:** commit `62fd489384f90933cea5276e47343192df942c09` passed run `20261021T165841Z-ee6db4ef` and promotion `20261021T170431Z-ceb0e1bf`. The API adds one explicit HTTPS origin and startup validation. Both native suites include real TLS checkout/retry/rejection tests. CI also checks ingress guards and exact Compose/runtime monitoring-budget consistency. Source is `7cedefbeeac1f98357df5daba94aa6656d8330a18dd76b999b311137addad25f`, signed release `6d33cc13c3bef54d76e0e1e515647dfc837fac9318606f419a53ad65336159a5`, runtime index `sha256:8a223732970ea810396cc990ba51ba9fa1af9e8fdf81de04b160833f8ad802ba`, ARM64 config `sha256:eae91927f122529f3342bb675215f8e080ea3528b4cddcb87f58e0f347f504f0`. The ten-table fingerprint stays `509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8`.

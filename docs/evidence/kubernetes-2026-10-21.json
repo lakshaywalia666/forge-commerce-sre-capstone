@@ -1,0 +1,109 @@
+{
+  "acceptance": {
+    "admission": {
+      "over_quota_pod": "denied",
+      "root_pod": "denied",
+      "server_dry_run": true
+    },
+    "application": {
+      "health": "Healthy",
+      "revision": "3d61ccaf99f09beddf439f92e24452a386b86453",
+      "sync": "Synced"
+    },
+    "commerce": {
+      "attempts": 2,
+      "order_id": "5cc6d83a-7cf1-4977-9b33-3e4b14409694",
+      "payment": "succeeded",
+      "replay": true,
+      "stock_decrement": 1
+    },
+    "database_pod_recovery": {
+      "same_pvc": true,
+      "ten_table_sha256": "a33a9b5aeb4e22947afe76ef701dc2a8b16a36a6cb07e6007bb6da3d88bca70b"
+    },
+    "faulty_rollout": {
+      "detected": "ProgressDeadlineExceeded",
+      "gitops_recovery": true,
+      "serving_replicas": 2,
+      "source": "controlled manual readiness drift",
+      "successful_catalogue_checks": 30
+    },
+    "finished_at": "2026-10-21T18:17:39.853908+00:00",
+    "git_commit_delivery": {
+      "baseline_commit": "3d61ccaf99f09beddf439f92e24452a386b86453",
+      "candidate_commit": "579ea931e8b0570cb35d3742b98b609dcc57b0b7",
+      "observed_revision": "acceptance-b7a5aca8"
+    },
+    "gitops_drift_repair": "Manual replica drift restored to two by Argo CD",
+    "network_policy": {
+      "untrusted_to_api": "denied",
+      "verifier_to_api": "allowed",
+      "verifier_to_db_broker_host_ssh": "denied"
+    },
+    "node_restart_recovery": {
+      "scope": "One Docker-hosted K3s node restart; not host-loss recovery or HA",
+      "seconds_observed": 32.37,
+      "ten_table_sha256": "a33a9b5aeb4e22947afe76ef701dc2a8b16a36a6cb07e6007bb6da3d88bca70b"
+    },
+    "observer_rbac": "Read pods allowed; secrets, deployment deletion and exec denied",
+    "pod_replacement": true,
+    "primary_database_sha256": "509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8",
+    "primary_preserved": true,
+    "recovery_resumed_after_ssh_disconnect": true,
+    "recovery_resumed_at": "2026-10-21T18:16:12.784481+00:00",
+    "schema": "forge-kubernetes-acceptance-v1",
+    "source_commit": "72a4a6b",
+    "started_at": "2026-10-21T18:10:17.760777+00:00"
+  },
+  "ci_run": "20261021T181411Z-6ad91857",
+  "implementation_commit": "72a4a6bb8c187003c7cffeb54abb4655db9f7048",
+  "limits": "Single ARM64 node and physical VM; local GitOps; no HA, canary controller, SSO, independent signing principal, cluster signature admission or clean add-on vulnerability gate.",
+  "receipt_sha256": {
+    "acceptance.json": "dfe0771083ea50f46832cde1174c8446affad19a94c9c6321e871179001ddafa",
+    "ci-verified.json": "0fa94f3c053cd97dd63d55becd40c80ea0f1f9fd87d66c5036bc8ae9bbf0eb8d",
+    "repeat-bootstrap.json": "bd2573d9a802d2031fd4353ec4cfb0fb58799015f157ae9b190430fff59e894c",
+    "scan-summary.json": "6f2220973aaf830836ce68ddbbaf8598a1b1b06d201186a46ff54b31bc8079ac"
+  },
+  "repeat_bootstrap": {
+    "all_pod_and_pvc_uids_preserved": true,
+    "pod_count": 12,
+    "primary_database_sha256": "509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8",
+    "primary_preserved": true,
+    "pvc_count": 3,
+    "result": {
+      "health": "Healthy",
+      "revision": "3d61ccaf99f09beddf439f92e24452a386b86453",
+      "sync": "Synced"
+    },
+    "schema": "forge-kubernetes-repeat-v1"
+  },
+  "schema": "forge-kubernetes-public-evidence-v1",
+  "signed_release_sha256": "a7aef1fe5528af5959dbaeca4a161740675a1a1061ac57f518124fb5fd42c74f",
+  "source_sha256": "7411dd28af8223a1c20a3c9c5bd13a6ce75c7f9ff029b54073b6f326d376c8a1",
+  "vendor_scans": {
+    "argocd": {
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 120
+      },
+      "image": "quay.io/argoproj/argocd:v3.5.6@sha256:8e5cc5bb008df8a09dba439462e58c94c55b7735888d3ebde0c25fc05e4e5335"
+    },
+    "k3s": {
+      "counts": {
+        "HIGH": 46
+      },
+      "image": "docker.io/rancher/k3s:v1.36.5-k3s1@sha256:057cfd5a9d51b89f1f0ee139c28d5d5fdd5aa7ddeac2742a0ba90c6dbc0329bb"
+    },
+    "redis": {
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 21
+      },
+      "image": "public.ecr.aws/docker/library/redis:8.2.3-alpine@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba"
+    },
+    "utility": {
+      "counts": {},
+      "image": "docker.io/library/busybox:1.37.0@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e"
+    }
+  }
+}
