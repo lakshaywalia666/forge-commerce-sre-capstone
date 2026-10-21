@@ -1,0 +1,33 @@
+groups:
+  - name: forge-lab
+    rules:
+      - alert: ForgeTelemetryCollectorUnavailable
+        expr: up{job="forge-otel"} == 0
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: Collector metrics endpoint is unavailable
+      - alert: ForgeProcessTelemetryMissing
+        expr: (time() - max by(service_name)(forge_process_heartbeat_seconds) > 20) or absent(forge_process_heartbeat_seconds{service_name="forge-api"}) or absent(forge_process_heartbeat_seconds{service_name="forge-relay"}) or absent(forge_process_heartbeat_seconds{service_name="forge-worker"})
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: A process heartbeat is missing or stale; inspect process and telemetry paths
+      - alert: ForgePaymentBacklogOld
+        expr: forge_payment_oldest_pending_seconds > 15
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: A pending payment is over 15 seconds old
+      - alert: ForgeBacklogQueryFailed
+        expr: forge_backlog_observation_success == 0
+        for: 10s
+        labels: {severity: warning}
+        annotations:
+          summary: Database backlog measurement failed; backlog is unknown
+      - alert: ForgeAPIServerErrors
+        expr: ((sum(rate(forge_http_requests_total{service_name="forge-api",status=~"5.."}[1m])) or vector(0)) / sum(rate(forge_http_requests_total{service_name="forge-api"}[1m]))) > 0.05
+        for: 15s
+        labels: {severity: warning}
+        annotations:
+          summary: API server error ratio exceeds the lab threshold of five percent

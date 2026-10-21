@@ -1,0 +1,160 @@
+{
+  "target": "linux-arm64",
+  "artifacts": [
+    {
+      "name": "tofu",
+      "version": "v1.13.1",
+      "url": "https://github.com/opentofu/opentofu/releases/download/v1.13.1/tofu_1.13.1_linux_arm64.zip",
+      "sha256": "b9614df40575cc3fc10a8a25025b7245d961da279f715ea3efff4ddae8e6938a",
+      "format": "zip",
+      "members": {
+        "tofu": "tofu"
+      }
+    },
+    {
+      "name": "trivy",
+      "version": "v0.76.0",
+      "url": "https://github.com/aquasecurity/trivy/releases/download/v0.76.0/trivy_0.76.0_Linux-ARM64.tar.gz",
+      "sha256": "aab21e677a7b7071fc79f1711480840754c18a1b9d9cefa7ccd06af63a0e8f4c",
+      "format": "tar",
+      "members": {
+        "trivy": "trivy"
+      }
+    },
+    {
+      "name": "syft",
+      "version": "v1.55.0",
+      "url": "https://github.com/anchore/syft/releases/download/v1.55.0/syft_1.55.0_linux_arm64.tar.gz",
+      "sha256": "929bd163db2d7cd2255d3bcb8967208079813d7b46b0c952f7b794d8e2c7d304",
+      "format": "tar",
+      "members": {
+        "syft": "syft"
+      }
+    },
+    {
+      "name": "gitleaks",
+      "version": "v8.30.1",
+      "url": "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_arm64.tar.gz",
+      "sha256": "e4a487ee7ccd7d3a7f7ec08657610aa3606637dab924210b3aee62570fb4b080",
+      "format": "tar",
+      "members": {
+        "gitleaks": "gitleaks"
+      }
+    },
+    {
+      "name": "sops",
+      "version": "v3.13.3",
+      "url": "https://github.com/getsops/sops/releases/download/v3.13.3/sops-v3.13.3.linux.arm64",
+      "sha256": "53b0abacd38ef1b12a66d6c100956691b9cefce018d91f81e73ddf7438b94d77",
+      "format": "binary",
+      "members": {}
+    },
+    {
+      "name": "tflint",
+      "version": "v0.64.0",
+      "url": "https://github.com/terraform-linters/tflint/releases/download/v0.64.0/tflint_linux_arm64.zip",
+      "sha256": "560da89aacf59389d4eb029730dd5b109b7288096c32f2726a0d9e783a5ea8eb",
+      "format": "zip",
+      "members": {
+        "tflint": "tflint"
+      }
+    },
+    {
+      "name": "conftest",
+      "version": "v0.71.1",
+      "url": "https://github.com/open-policy-agent/conftest/releases/download/v0.71.1/conftest_0.71.1_Linux_arm64.tar.gz",
+      "sha256": "218c682e110ae7e826dc14a746a6f9b43eb782643dbe730b771fd305634e3f47",
+      "format": "tar",
+      "members": {
+        "conftest": "conftest"
+      }
+    },
+    {
+      "name": "opa",
+      "version": "v1.21.3",
+      "url": "https://github.com/open-policy-agent/opa/releases/download/v1.21.3/opa_linux_arm64_static",
+      "sha256": "45c8734a41436bf21d82453c2aa7b0ad47c150e8237310b8665e8b5a01305fc0",
+      "format": "binary",
+      "members": {}
+    },
+    {
+      "name": "k6",
+      "version": "v2.3.0",
+      "url": "https://github.com/grafana/k6/releases/download/v2.3.0/k6-v2.3.0-linux-arm64.tar.gz",
+      "sha256": "5ca3433e8201da72a284aaa241a1bb5fb47f4abb4e384d39410ddd8062f49b90",
+      "format": "tar",
+      "members": {
+        "k6": "k6-v2.3.0-linux-arm64/k6"
+      }
+    },
+    {
+      "name": "argocd",
+      "version": "v3.5.5",
+      "url": "https://github.com/argoproj/argo-cd/releases/download/v3.5.5/argocd-linux-arm64",
+      "sha256": "13f423b9014e212a3e0052b7826e1d6b95ee5ac156f2436fc856f2eb8c827537",
+      "format": "binary",
+      "members": {}
+    },
+    {
+      "name": "helm",
+      "version": "v4.3.1",
+      "url": "https://get.helm.sh/helm-v4.3.1-linux-arm64.tar.gz",
+      "sha256": "8cf8f66ecbc252ac8f7f06cca68aba88508ddfde3a6a34feb1678ad1694b4f88",
+      "format": "tar",
+      "members": {
+        "helm": "linux-arm64/helm"
+      }
+    },
+    {
+      "name": "kubectl",
+      "version": "v1.36.5",
+      "url": "https://dl.k8s.io/release/v1.36.5/bin/linux/arm64/kubectl",
+      "sha256": "88fc1aca8fd0c1b44fe379f67c39bd6858bdfc50241dc55775f84d0f5b31da3a",
+      "format": "binary",
+      "members": {}
+    },
+    {
+      "name": "go",
+      "version": "1.27.3",
+      "url": "https://go.dev/dl/go1.27.3.linux-arm64.tar.gz",
+      "sha256": "a06e99309dbcbdca1a8ccd2282c3ee146e55930886e26b4f1193269587165f49",
+      "format": "tar",
+      "members": {
+        "go": "go/bin/go",
+        "gofmt": "go/bin/gofmt"
+      }
+    },
+    {
+      "name": "node",
+      "version": "v24.22.0",
+      "url": "https://nodejs.org/dist/v24.22.0/node-v24.22.0-linux-arm64.tar.xz",
+      "sha256": "fef00bb4d36e1c50104a9775a10359beee98f162b4104dd12472c75065c6a143",
+      "format": "tar",
+      "members": {
+        "node": "node-v24.22.0-linux-arm64/bin/node",
+        "npm": "node-v24.22.0-linux-arm64/bin/npm",
+        "npx": "node-v24.22.0-linux-arm64/bin/npx"
+      }
+    }
+  ],
+  "pnpm": "11.25.0",
+  "python_tools": [
+    {
+      "name": "semgrep",
+      "version": "1.181.0",
+      "requires_python": ">=3.10"
+    },
+    {
+      "name": "checkov",
+      "version": "3.3.29",
+      "requires_python": ">=3.9"
+    }
+  ],
+  "go_tools": [
+    {
+      "name": "govulncheck",
+      "module": "golang.org/x/vuln/cmd/govulncheck",
+      "version": "v1.9.0"
+    }
+  ]
+}

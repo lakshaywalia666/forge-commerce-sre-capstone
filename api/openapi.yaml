@@ -1,0 +1,175 @@
+openapi: 3.1.0
+info:
+  title: Forge Lab development API
+  version: 0.1.0
+  description: Loopback-only learning API. Inventory is sample data; simulations never change infrastructure and reset on process restart.
+servers:
+  - url: http://127.0.0.1:8080
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      responses:
+        '200':
+          description: The API process is responding. This does not establish infrastructure or dependency health.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, service, version, mode, uptime_seconds]
+                properties:
+                  status: { const: ok }
+                  service: { const: forge-api }
+                  version: { type: string }
+                  mode: { const: demo }
+                  uptime_seconds: { type: integer, minimum: 0 }
+  /api/v1/snapshot:
+    get:
+      operationId: getSnapshot
+      responses:
+        '200':
+          description: Current demo representation. Header Cache-Control is no-store.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Snapshot' }
+  /api/v1/simulations:
+    post:
+      operationId: startSimulation
+      description: Starts a nine-second demo lifecycle. Browser writes are restricted to the local development origin. This endpoint is not an infrastructure executor.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema: { type: string, pattern: '^[a-zA-Z0-9_-]{8,128}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [app_id, version, environment, scenario]
+              properties:
+                app_id: { type: string, enum: [commerce-api, order-worker, forge-web, payment-simulator] }
+                version: { type: string, pattern: '^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$' }
+                environment: { type: string, enum: [development, staging, production] }
+                scenario: { type: string, enum: [success, health-check-failure] }
+      responses:
+        '201':
+          description: Simulation created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Deployment' }
+        '200':
+          description: An identical retry returned its existing simulation.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Deployment' }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Error:
+      description: Request rejected; includes a stable error code and a readable message.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error:
+                type: object
+                required: [code, message]
+                properties:
+                  code: { type: string }
+                  message: { type: string }
+  schemas:
+    Application:
+      type: object
+      required: [id, name, description, runtime, environment, status, version, cpu, memory_mb, replicas, updated_at]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        description: { type: string }
+        runtime: { type: string }
+        environment: { type: string }
+        status: { type: string, enum: [healthy, degraded, deploying] }
+        version: { type: string }
+        cpu: { type: number }
+        memory_mb: { type: integer }
+        replicas: { type: integer }
+        updated_at: { type: string, format: date-time }
+    Server:
+      type: object
+      required: [id, name, role, arch, os, status, cpu, memory_used_gb, memory_gb, disk_used_gb, disk_gb, workloads]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        role: { type: string }
+        arch: { type: string, enum: [arm64, amd64] }
+        os: { type: string }
+        status: { type: string, enum: [ready, attention] }
+        cpu: { type: number }
+        memory_used_gb: { type: number }
+        memory_gb: { type: number }
+        disk_used_gb: { type: number }
+        disk_gb: { type: number }
+        workloads: { type: integer }
+    Deployment:
+      type: object
+      required: [id, app_id, app_name, version, environment, status, scenario, commit, message, created_at, duration_seconds, logs]
+      properties:
+        id: { type: string }
+        app_id: { type: string }
+        app_name: { type: string }
+        version: { type: string }
+        environment: { type: string }
+        status: { type: string, enum: [queued, building, deploying, succeeded, failed] }
+        scenario: { type: string, enum: [fixture, success, health-check-failure] }
+        commit: { type: string }
+        message: { type: string }
+        created_at: { type: string, format: date-time }
+        duration_seconds: { type: integer, minimum: 0 }
+        logs:
+          type: array
+          items:
+            type: object
+            required: [at, level, message]
+            properties:
+              at: { type: string, format: date-time }
+              level: { type: string, enum: [info, error] }
+              message: { type: string }
+    Snapshot:
+      type: object
+      required: [mode, workspace, generated_at, started_at, applications, servers, deployments, activity, traffic]
+      properties:
+        mode: { const: demo }
+        workspace: { type: string }
+        generated_at: { type: string, format: date-time }
+        started_at: { type: string, format: date-time }
+        applications: { type: array, items: { $ref: '#/components/schemas/Application' } }
+        servers: { type: array, items: { $ref: '#/components/schemas/Server' } }
+        deployments: { type: array, items: { $ref: '#/components/schemas/Deployment' } }
+        activity:
+          type: array
+          items:
+            type: object
+            required: [id, title, description, kind, at]
+            properties:
+              id: { type: string }
+              title: { type: string }
+              description: { type: string }
+              kind: { type: string }
+              at: { type: string, format: date-time }
+        traffic:
+          type: array
+          items:
+            type: object
+            required: [at, requests, errors]
+            properties:
+              at: { type: string, format: date-time }
+              requests: { type: integer }
+              errors: { type: integer }

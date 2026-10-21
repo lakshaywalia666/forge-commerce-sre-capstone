@@ -1,0 +1,82 @@
+{
+  "uid": "forge-trace",
+  "title": "Forge \u00b7 Checkout trace",
+  "schemaVersion": 41,
+  "version": 1,
+  "editable": false,
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "tags": [
+    "forge",
+    "lab",
+    "traces"
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "trace_id",
+        "label": "Trace ID",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "hide": 0
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "Runtime dashboard",
+      "type": "link",
+      "url": "/d/forge-runtime"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "text",
+      "title": "Follow a checkout",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 3
+      },
+      "options": {
+        "mode": "markdown",
+        "content": "Paste the 32-character **X-Trace-ID** from a checkout response into **Trace ID** above, then press Enter. This read-only view shows the API \u2192 relay \u2192 worker \u2192 simulated provider, including scheduled retries. Trace data has six-hour retention."
+      }
+    },
+    {
+      "id": 2,
+      "type": "traces",
+      "title": "Checkout spans",
+      "gridPos": {
+        "x": 0,
+        "y": 3,
+        "w": 24,
+        "h": 18
+      },
+      "datasource": {
+        "type": "tempo",
+        "uid": "forge-tempo"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "queryType": "traceql",
+          "query": "${trace_id}",
+          "datasource": {
+            "type": "tempo",
+            "uid": "forge-tempo"
+          }
+        }
+      ],
+      "options": {}
+    }
+  ]
+}

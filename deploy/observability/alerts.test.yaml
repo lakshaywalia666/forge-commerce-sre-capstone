@@ -1,0 +1,52 @@
+rule_files: [/etc/forge/alerts.yaml]
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - series: forge_payment_oldest_pending_seconds{service_name="forge-relay"}
+        values: 0+5x20
+    alert_rule_test:
+      - eval_time: 20s
+        alertname: ForgePaymentBacklogOld
+        exp_alerts: []
+      - eval_time: 30s
+        alertname: ForgePaymentBacklogOld
+        exp_alerts:
+          - exp_labels: {service_name: forge-relay, severity: warning}
+            exp_annotations: {summary: A pending payment is over 15 seconds old}
+  - interval: 5s
+    input_series:
+      - series: forge_process_heartbeat_seconds{service_name="forge-api"}
+        values: 0+5x20
+      - series: forge_process_heartbeat_seconds{service_name="forge-relay"}
+        values: 0+5x20
+      - series: forge_process_heartbeat_seconds{service_name="forge-worker"}
+        values: 0+0x20
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: ForgeProcessTelemetryMissing
+        exp_alerts:
+          - exp_labels: {service_name: forge-worker, severity: warning}
+            exp_annotations: {summary: A process heartbeat is missing or stale; inspect process and telemetry paths}
+  - interval: 5s
+    input_series:
+      - series: up{job="forge-otel"}
+        values: 0+0x10
+    alert_rule_test:
+      - eval_time: 15s
+        alertname: ForgeTelemetryCollectorUnavailable
+        exp_alerts:
+          - exp_labels: {job: forge-otel, severity: warning}
+            exp_annotations: {summary: Collector metrics endpoint is unavailable}
+  - interval: 5s
+    input_series:
+      - series: forge_http_requests_total{service_name="forge-api",status="200"}
+        values: 0+90x20
+      - series: forge_http_requests_total{service_name="forge-api",status="503"}
+        values: 0+10x20
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: ForgeAPIServerErrors
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: API server error ratio exceeds the lab threshold of five percent}

@@ -1,0 +1,26 @@
+{
+  "name": "forge-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:web": "pnpm --dir apps/web dev",
+    "dev:api": "go run ./cmd/forge-api",
+    "dev:commerce": "node scripts/commerce.mjs",
+    "dev:storefront": "node scripts/storefront.mjs",
+    "build:storefront": "pnpm --dir apps/storefront build",
+    "test:storefront": "pnpm --dir apps/storefront test",
+    "verify:commerce": "node scripts/commerce.mjs verify",
+    "stop:commerce": "node scripts/commerce.mjs stop",
+    "build": "pnpm -r build",
+    "check": "pnpm -r typecheck",
+    "test:web": "pnpm --dir apps/web test",
+    "test:api": "go test ./...",
+    "build:mac": "node scripts/build-mac-release.mjs"
+  }
+}

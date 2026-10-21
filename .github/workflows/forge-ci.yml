@@ -1,0 +1,46 @@
+name: Forge verified release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forge-local-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # This daemon and lab signer accept only this operator's trusted private code.
+    # Do not add pull_request or pull_request_target triggers on this runner.
+    if: github.repository == 'lakshaywalia666/forge' && github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, X64, forge-gateway]
+    timeout-minutes: 60
+    steps:
+      - name: Check out the triggering commit
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Install checksum-pinned tools
+        run: python3 ci/install-tools.py
+      - name: Build, test both architectures, scan and sign
+        env:
+          EXPECTED_COMMIT: ${{ github.sha }}
+        run: python3 ci/run.py --expected-commit "$EXPECTED_COMMIT"
+      - name: Record local evidence location
+        if: success()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          receipt = json.loads((Path.home() / '.cache/forge-lab/ci/latest.json').read_text())
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as output:
+              output.write('Release verified; deployment is a separate operation.\n\n')
+              for key in ('bundle', 'source_sha256', 'release_sha256'):
+                  output.write(f"- {key}: `{receipt[key]}`\n")
+              output.write(f"- Git commit: `{receipt['git']['commit']}`\n")
+          PY
