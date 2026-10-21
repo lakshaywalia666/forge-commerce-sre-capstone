@@ -4,5 +4,16 @@
   "url": "https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_linux_arm64.tar.gz",
   "sha256": "d8fc6d179a5d283028a472a5618564f6ad8a86fed513e64f032b3b0b7cc45e42",
   "checksums_url": "https://github.com/caddyserver/caddy/releases/download/v2.11.7/caddy_2.11.7_checksums.txt",
-  "checksums_sha256": "5d27b76b95f496638d79208c55250317b8755fd9e90005f7466aa32956944a90"
+  "checksums_sha256": "5d27b76b95f496638d79208c55250317b8755fd9e90005f7466aa32956944a90",
+  "native_build": {
+    "go": "1.27.3",
+    "target": "linux/arm64",
+    "module_sum": "h1:yj0Y4fYZGPkSvibBJ1sTWE33xC0fxztVyXEW5iIdUT4=",
+    "upstream_mod_sum": "h1:Hy0hh5OTFu/INfBPyvkzImXF4wh6O91jyrZLWeB0fx0=",
+    "x_net": "v0.60.0",
+    "main_sha256": "03f757decef2be1207ae56f96ea2f5668d97f173c13ee43112fb59fef60c74f5",
+    "go.mod_sha256": "a75982c294ca2204995bc5eccea07451cf3a25478ea9008198275f5615addfe0",
+    "go.sum_sha256": "bd9ce4823e4e605d72f9f71c768492bcdaebbfd08a1d6264e1002ff1f0b3cec1",
+    "binary_sha256": "66730522decb84fda3bfd7eeac98d48be2ff4d017b47fd0073a03456716ec8ed"
+  }
 }

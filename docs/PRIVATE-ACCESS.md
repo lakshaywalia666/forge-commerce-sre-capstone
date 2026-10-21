@@ -37,12 +37,18 @@ From a reviewed source tree on the Mac, preserving `deploy/private-access` and `
 
 ```sh
 sudo python3 <reviewed-source>/deploy/private-access/configure.py
-sudo python3 <reviewed-source>/deploy/private-access/configure.py --apply
+# As lw, without sudo, into a new nonsynced directory:
+python3 <reviewed-source>/deploy/private-access/build-proxy.py <new-build-directory>
+sudo python3 <reviewed-source>/deploy/private-access/configure.py --apply --binary <new-build-directory>/caddy
 ```
 
 This is root operator administration, not an independent release verifier. Plan checks the dedicated ARM64 Mac, exact Tailscale DNS/IP identity, healthy nine-container primary and absence of Serve/Funnel. Apply takes the deployment maintenance lock, backs up protected prior files and compares rendered Compose, allowing only the API origin field. The controller may differ only by the optional-origin addition. Only API is recreated; eight other container identities and the canonical ten-table fingerprint must remain unchanged. A failure restores app configuration without restoring a database over newer writes.
 
-The proxy installer downloads pinned **Caddy 2.11.7 ARM64** from its [official release](https://github.com/caddyserver/caddy/releases/tag/v2.11.7), checking the reviewed archive hash and publisher checksum list. Its dedicated `forge-ingress` account has no login or Docker group. Private state/admin socket directories are mode 0700. The systemd service has only `CAP_NET_BIND_SERVICE`, a read-only system, restricted address families, 192 MiB hard memory, 64 MiB Go soft limit, half a CPU and 64 tasks. This adds a native service and retains nine Docker services.
+The selected proxy is **Caddy 2.11.7-forge.1**, rebuilt from the [official 2.11.7 source](https://github.com/caddyserver/caddy/releases/tag/v2.11.7). The upstream module/checksum-database identities, patched dependency graph, minimal entrypoint, Go 1.27.3 toolchain selection and final ARM64 executable SHA256 are pinned. `golang.org/x/net` is upgraded to v0.60.0; only the modules needed for this proxy/PKI profile are registered. The installer accepts only that reviewed binary digest and builds nothing as root. This is a local build, not an upstream-published binary or a claimed hermetic build.
+
+The upstream prebuilt executable's binary scan reported 14 advisories, including outdated Go 1.26.8 and x/net v0.59.0. It was never installed as the service. The rebuilt binary removes those 13 fixed reports but still reports **GO-2026-5932**, an unmaintained OpenPGP dependency with no fixed version. The binary scan exits 3; it is not a clean scan and no advisory is suppressed. This configuration issues local ECDSA certificates and does not offer OpenPGP functionality; that scope does not prove the dependency is universally unreachable. Removal/replacement of the legacy parser remains remediation work. Native proxy findings are separate from application-image CI gates, just as existing monitoring-vendor findings are. Do not present this lab profile as production security acceptance.
+
+The dedicated `forge-ingress` account has no login or Docker group. Private state/admin socket directories are mode 0700. The systemd service has only `CAP_NET_BIND_SERVICE`, a read-only system, restricted address families, 192 MiB hard memory, 64 MiB Go soft limit, half a CPU and 64 tasks. This adds a native service and retains nine Docker services.
 
 Validation uses the service account and persistent CA state. Repeat application retains CA identity and avoids replacing converged API/service processes. The proxy installer saves/restores its previous unit/config on startup failure; it does not downgrade the pinned binary as a workload rollback. Inspect unfamiliar existing configuration/accounts before adopting them.
 

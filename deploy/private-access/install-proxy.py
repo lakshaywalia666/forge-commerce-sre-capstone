@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Install the reviewed native Caddy profile; all signing stays on the Mac."""
 from datetime import datetime, timezone
+import argparse
 import fcntl
 import hashlib
 import json
@@ -10,9 +11,7 @@ import pwd
 import socket
 import ssl
 import subprocess
-import tarfile
 import time
-import urllib.request
 
 HERE = Path(__file__).resolve().parent
 HOME = Path("/var/lib/forge-ingress")
@@ -23,20 +22,6 @@ DOMAIN = "mac-svr.tail4b0f9e.ts.net"
 def require(value, message):
     if not value:
         raise RuntimeError(message)
-
-
-def download(url, expected, destination):
-    require(not destination.is_symlink(), "Refusing a symlink download target")
-    if destination.exists() and hashlib.sha256(destination.read_bytes()).hexdigest() == expected:
-        return
-    require(url.startswith("https://github.com/caddyserver/caddy/releases/download/"), "Unexpected binary publisher")
-    with urllib.request.urlopen(url, timeout=60) as response:
-        require(response.url.startswith("https://"), "Non-HTTPS release redirect")
-        data = response.read(64 * 1024 * 1024)
-    require(hashlib.sha256(data).hexdigest() == expected, "Official release checksum mismatch")
-    temporary = destination.with_suffix(".next")
-    temporary.write_bytes(data)
-    temporary.replace(destination)
 
 
 def write(path, data, mode):
@@ -56,7 +41,15 @@ def run(*args, **kwargs):
     return subprocess.run(args, check=True, timeout=90, **kwargs)
 
 
-def install():
+def binary_bytes(path, expected):
+    require(not path.is_symlink() and path.is_file() and path.stat().st_size < 128 * 1024 * 1024,
+            "Expected a bounded regular rebuilt executable")
+    data = path.read_bytes()
+    require(hashlib.sha256(data).hexdigest() == expected, "Rebuilt executable digest differs from the reviewed lock")
+    return data
+
+
+def install(binary_path):
     require(os.geteuid() == 0 and socket.gethostname() == "mac-svr" and os.uname().machine == "aarch64",
             "Root installation requires the dedicated ARM64 Mac")
     os.umask(0o077)
@@ -70,15 +63,7 @@ def install():
     spec = json.loads((HERE / "caddy.lock.json").read_text())
     cache = Path("/var/cache/forge/caddy") / spec["version"]
     cache.mkdir(parents=True, exist_ok=True, mode=0o700)
-    archive, checksums = cache / "caddy.tar.gz", cache / "checksums.txt"
-    download(spec["url"], spec["sha256"], archive)
-    download(spec["checksums_url"], spec["checksums_sha256"], checksums)
-    require(f'{spec["sha256"]}  {spec["url"].rsplit("/", 1)[1]}' in checksums.read_text().splitlines(),
-            "Reviewed archive hash does not match the publisher checksum list")
-    with tarfile.open(archive) as bundle:
-        member = bundle.getmember("caddy")
-        require(member.isfile() and member.size < 128 * 1024 * 1024, "Unexpected executable archive member")
-        binary = bundle.extractfile(member).read()
+    binary = binary_bytes(binary_path, spec["native_build"]["binary_sha256"])
     uid = None
     try:
         account = pwd.getpwnam("forge-ingress")
@@ -98,7 +83,7 @@ def install():
     HOME.chmod(0o700)
     executable = Path("/opt/forge/ingress/caddy")
     binary_changed = write(executable, binary, 0o755)
-    require(subprocess.check_output([executable, "version"], text=True).startswith("v" + spec["version"] + " "),
+    require(subprocess.check_output([executable, "version"], text=True).startswith("v2.11.7-forge.1"),
             "Installed Caddy reports an unexpected version")
     candidate = cache / "Caddyfile"
     candidate.write_bytes((HERE / "Caddyfile").read_bytes())
@@ -151,7 +136,8 @@ def install():
         write(public, ROOT_CERT.read_bytes(), 0o644)
         cert_der = ssl.PEM_cert_to_DER_cert(public.read_text())
         receipt = {"format": "forge-local-ca-v1", "created_at": datetime.now(timezone.utc).isoformat(),
-                   "version": spec["version"], "archive_sha256": spec["sha256"], "binary_sha256": hashlib.sha256(binary).hexdigest(),
+                   "version": "2.11.7-forge.1", "upstream_archive_sha256": spec["sha256"],
+                   "native_build": spec["native_build"], "binary_sha256": hashlib.sha256(binary).hexdigest(),
                    "root_der_sha256": hashlib.sha256(cert_der).hexdigest(), "root_pem_sha256": hashlib.sha256(public.read_bytes()).hexdigest(),
                    "root_certificate": str(public), "leaf_not_after": cert["notAfter"], "issuer": "internal",
                    "public_acme": False, "private_keys_exported": False, "changed": config_changed or unit_changed or binary_changed}
@@ -175,4 +161,6 @@ def install():
 
 
 if __name__ == "__main__":
-    install()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--binary", type=Path, required=True, help="Reviewed native build; hash must match caddy.lock.json")
+    install(parser.parse_args().binary)

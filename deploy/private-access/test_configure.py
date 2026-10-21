@@ -1,6 +1,5 @@
 """Security boundaries for the root-operated private ingress helpers."""
 import importlib.util
-import io
 from pathlib import Path
 import tempfile
 import unittest
@@ -25,28 +24,27 @@ class BoundaryTests(unittest.TestCase):
                 access.configure(None)
             command.assert_not_called()
 
-    def test_nonroot_proxy_install_denied_before_download(self):
-        with patch.object(proxy.os, "geteuid", return_value=1000), patch.object(proxy, "download") as download:
+    def test_nonroot_proxy_install_denied_before_binary_read(self):
+        with patch.object(proxy.os, "geteuid", return_value=1000), patch.object(proxy, "binary_bytes") as binary:
             with self.assertRaisesRegex(RuntimeError, "Root installation"):
-                proxy.install()
-            download.assert_not_called()
+                proxy.install(None)
+            binary.assert_not_called()
 
-    def test_tampered_download_never_written(self):
-        class Response(io.BytesIO):
-            url = "https://release-assets.githubusercontent.com/official-release"
+    def test_modified_native_binary_rejected_before_execution(self):
         with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / "caddy.tar.gz"
-            with patch.object(proxy.urllib.request, "urlopen", return_value=Response(b"modified executable")):
-                with self.assertRaisesRegex(RuntimeError, "checksum mismatch"):
-                    proxy.download("https://github.com/caddyserver/caddy/releases/download/v2.11.7/test", "0" * 64, path)
-            self.assertFalse(path.exists())
-            self.assertEqual(list(Path(folder).iterdir()), [])
+            binary = Path(folder) / "caddy"
+            binary.write_bytes(b"modified executable")
+            with self.assertRaisesRegex(RuntimeError, "digest differs"):
+                proxy.binary_bytes(binary, "0" * 64)
 
-    def test_nonpublisher_download_denied_without_network(self):
-        with tempfile.TemporaryDirectory() as folder, patch.object(proxy.urllib.request, "urlopen") as network:
-            with self.assertRaisesRegex(RuntimeError, "Unexpected binary publisher"):
-                proxy.download("https://unrelated.invalid/binary", "0" * 64, Path(folder) / "binary")
-            network.assert_not_called()
+    def test_symlink_binary_rejected_before_read(self):
+        with tempfile.TemporaryDirectory() as folder:
+            target = Path(folder) / "target"
+            target.write_bytes(b"retained")
+            link = Path(folder) / "link"
+            link.symlink_to(target)
+            with self.assertRaisesRegex(RuntimeError, "regular rebuilt"):
+                proxy.binary_bytes(link, "0" * 64)
 
     def test_symlink_write_denied_even_if_contents_match(self):
         with tempfile.TemporaryDirectory() as folder:

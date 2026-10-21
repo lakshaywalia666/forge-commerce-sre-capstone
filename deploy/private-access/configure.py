@@ -101,6 +101,12 @@ def configure(args):
         subprocess.run(["systemctl", "disable", "--now", "forge-ingress.service"], check=True, timeout=30)
         print("Private HTTPS disabled; application, loopback forwards and data retained.")
         return
+    if args.apply:
+        require(args.binary is not None, "Select the reviewed native Caddy build with --binary")
+        expected_binary = json.loads(Path(__file__).with_name("caddy.lock.json").read_text())["native_build"]["binary_sha256"]
+        require(not args.binary.is_symlink() and args.binary.is_file() and args.binary.stat().st_size < 128 * 1024 * 1024
+                and hashlib.sha256(args.binary.read_bytes()).hexdigest() == expected_binary,
+                "Selected native Caddy binary differs from the reviewed lock; no live files changed")
     old_bytes = {str(path): path.read_bytes() for path in PATHS}
     old_modes = {str(path): (path.stat().st_mode & 0o777, path.stat().st_gid) for path in PATHS}
     original_stack = old_bytes[str(BIN)]
@@ -155,7 +161,8 @@ def configure(args):
         stack.ready()
         require(request("/api/v1/orders", ORIGIN)[0] == 400, "Deployed API must accept the configured HTTPS origin")
         require(request("/api/v1/orders", "https://untrusted.example")[0] == 403, "Unrelated browser origins must remain rejected")
-        subprocess.run(["/usr/bin/python3", str(Path(__file__).with_name("install-proxy.py"))], check=True, timeout=240)
+        require(args.binary is not None, "Select the reviewed native Caddy build with --binary")
+        subprocess.run(["/usr/bin/python3", str(Path(__file__).with_name("install-proxy.py")), "--binary", str(args.binary)], check=True, timeout=240)
         require(serve() == {}, "Tailscale Serve/Funnel must remain unused")
         after_ids = containers()
         require(all(after_ids[name] == value for name, value in before_ids.items() if name != "forge-runtime-api-1"),
@@ -187,6 +194,7 @@ if __name__ == "__main__":
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--apply", action="store_true")
     group.add_argument("--disable", action="store_true", help="Stop only the matching ingress unit, retaining data and app configuration")
+    parser.add_argument("--binary", type=Path, help="Reviewed native Caddy executable; required for apply")
     try:
         configure(parser.parse_args())
     except (RuntimeError, ValueError, OSError, subprocess.SubprocessError) as error:
