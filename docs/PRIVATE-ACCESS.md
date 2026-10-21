@@ -8,7 +8,7 @@ Forge uses **Caddy's private CA on the Mac**. Certificates, private keys, signin
 | `https://mac-svr.tail4b0f9e.ts.net:8443/d/forge-runtime` | Mac `127.0.0.1:3000` | Existing Grafana Viewer |
 | `ssh forge-mac` | Tailscale `100.64.68.77:22` | Existing pinned SSH keys |
 
-These are intended addresses until live acceptance is recorded below. The full hostname must match the certificate; a bare name, SSH alias, localhost or IP is not a replacement HTTPS name.
+These addresses are live for configured lab clients; Tailscale and the pinned public lab root are required. The full hostname must match the certificate; a bare name, SSH alias, localhost or IP is not a replacement HTTPS name.
 
 ```mermaid
 flowchart LR
@@ -46,7 +46,7 @@ This is root operator administration, not an independent release verifier. Plan 
 
 The selected proxy is **Caddy 2.11.7-forge.1**, rebuilt from the [official 2.11.7 source](https://github.com/caddyserver/caddy/releases/tag/v2.11.7). The upstream module/checksum-database identities, patched dependency graph, minimal entrypoint, Go 1.27.3 toolchain selection and final ARM64 executable SHA256 are pinned. `golang.org/x/net` is upgraded to v0.60.0; only the modules needed for this proxy/PKI profile are registered. The installer accepts only that reviewed binary digest and builds nothing as root. This is a local build, not an upstream-published binary or a claimed hermetic build.
 
-The upstream prebuilt executable's binary scan reported 14 advisories, including outdated Go 1.26.8 and x/net v0.59.0. It was never installed as the service. The rebuilt binary removes those 13 fixed reports but still reports **GO-2026-5932**, an unmaintained OpenPGP dependency with no fixed version. The binary scan exits 3; it is not a clean scan and no advisory is suppressed. This configuration issues local ECDSA certificates and does not offer OpenPGP functionality; that scope does not prove the dependency is universally unreachable. Removal/replacement of the legacy parser remains remediation work. Native proxy findings are separate from application-image CI gates, just as existing monitoring-vendor findings are. Do not present this lab profile as production security acceptance.
+The upstream prebuilt executable's binary scan reported 14 advisories, including outdated Go 1.26.8 and x/net v0.59.0. It was never installed as the service. The rebuilt binary removes those 13 fixed reports but still reports [GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932), an unmaintained OpenPGP dependency with no fixed version. The binary scan exits 3; it is not a clean scan and no advisory is suppressed. This configuration issues local ECDSA certificates and does not offer OpenPGP functionality; that scope does not prove the dependency is universally unreachable. Removal/replacement of the legacy parser remains remediation work. Native proxy findings are separate from application-image CI gates, just as existing monitoring-vendor findings are. Do not present this lab profile as production security acceptance.
 
 The dedicated `forge-ingress` account has no login, Docker membership or access to the protected `/etc/forge` parent. Its public configuration is in separate `/etc/forge-ingress`. Private state/admin socket directories are mode 0700. The systemd service has only `CAP_NET_BIND_SERVICE`, a read-only system, restricted address families, 192 MiB hard memory, 64 MiB Go soft limit, half a CPU and 64 tasks. Its cgroup IP filter permits loopback and Tailscale IPv4 only, denying public egress. This adds a native service and retains nine Docker services.
 
@@ -75,7 +75,7 @@ python3 scripts/verify-private-access.py --ca-file <pinned-public-root.crt> \
   --output <nonsynced-cache>/private-access-check.json
 ```
 
-The check uses real DNS and normal TLS chain/name validation against the selected root. It checks both services, TLS/SAN/lifetime, storefront, catalogue, readiness and five origin cases without creating an order. An empty trust store and a wrong TLS name must fail. Raw HTTP, Grafana, database, Prometheus, Tempo and API ports must be unreachable on Tailscale IPv4. This is a scoped route test, not an internet penetration test or tailnet ACL audit.
+The check uses real DNS and normal TLS chain/name validation against the selected root. It checks both services, TLS/SAN/lifetime, storefront, catalogue, readiness, five origin cases and a read-only Grafana datasource POST through its HTTPS origin checks. It creates no order. An empty trust store and a wrong TLS name must fail. Raw HTTP, Grafana, database, Prometheus, Tempo and API ports must be unreachable on Tailscale IPv4. This is a scoped route test, not an internet penetration test or tailnet ACL audit.
 
 1. **DNS:** Linux `getent ahosts mac-svr.tail4b0f9e.ts.net` or PowerShell `Resolve-DnsName`. Expected IPv4: `100.64.68.77`; office Wi-Fi is not a cross-site fallback.
 2. **Network:** `tailscale ping mac-svr`; check peer/VM status. Keep backend listeners private.
@@ -110,4 +110,26 @@ A signed application promotion then encountered the old 384 MiB Grafana assertio
 
 ## Acceptance
 
-Implementation is in progress. Local origin tests pass; live rollout awaits a newly accepted signed candidate. No live TLS, browser, renewal or restart-persistence result is claimed by this initial runbook.
+Accepted on **21 October 2026**. Windows uses the current user's pinned root; WSL selects that public root explicitly. Both passed TLS 1.3 chain/name validation, ready API, three-product catalogue, storefront HTML, five browser-origin cases, Grafana health/dashboard/data query, empty-trust-store rejection, wrong-name rejection and blocked raw ports **80, 3000, 3200, 5432, 8081, 9090**. Checks created zero orders; a separate 32-request catalogue-read sample exercised the dashboard without business writes.
+
+| Check | Recorded result |
+| --- | --- |
+| Requested server reboot | Boot `1fb0c704-dff4-4c0d-9294-8d6b7545f342` changed to `58b6d069-6270-470f-93bc-a0c336814c16`; nine containers recovered; all ten tables retained |
+| Host identity | Tailscale `100.64.68.77`, home DHCP `192.168.1.27`; transfers stay on pinned Tailscale SSH |
+| Full app CI | Commit `62fd489384f90933cea5276e47343192df942c09`, run `20261021T165841Z-ee6db4ef`; native AMD64/ARM64, race/vet/frontend, security/release controls, six ingress controls and monitoring-budget consistency passed |
+| Verified promotion | Plan `20261021T170431Z-ceb0e1bf` promoted; source `7cedefbeeac1f98357df5daba94aa6656d8330a18dd76b999b311137addad25f`, release `6d33cc13c3bef54d76e0e1e515647dfc837fac9318606f419a53ad65336159a5` |
+| Native proxy build | Windows ARM64 cross-build and real Mac ARM64 rebuild produced identical SHA256 `66730522decb84fda3bfd7eeac98d48be2ff4d017b47fd0073a03456716ec8ed` |
+| Root DER SHA256 | `dd3d00c6dd06f4eee151ce64855a6bfef18fdf21cfe13d5c888633327dae787f`; only the public certificate was transferred |
+| Local leaf | Correct hostname, Forge private intermediate; initial validity `2026-10-21T16:51:48Z` to `2026-10-22T04:51:48Z` (12 hours) |
+| First ingress apply | `private-access-20261021T170614Z.json`: only API configuration/container changed; eight other container identities retained |
+| Repeat apply | `private-access-20261021T170856Z.json`: `changed: false`; nine container identities and CA/leaf retained |
+| Proxy restart | `experiments/private-access/check-service-restart.py` changed only its native PID; root/leaf, nine container IDs/restart counts and API instance retained |
+| Egress control | Public TCP baseline connected; identical target blocked under service IP policy while loopback succeeded; `private-ingress-egress-check.json` |
+| Host baseline | Final live ARM64 Ansible check: `ok=34 changed=0 unreachable=0 failed=0` |
+| Data invariant | Ten-table fingerprint `509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8` throughout reboot, deployment, verifier repair and ingress configuration |
+
+Promotion replaced API/relay/worker; the later origin configuration replaced API alone. No operation restored a dump over the primary. The fresh pre-promotion dump was restore-checked in a separate temporary database. Final API instance is `8ca74023-02ec-454f-aa34-bb1af151e0e5`. A final point observation showed approximately 8 MiB Caddy memory and 31 GiB free root storage; these are not capacity guarantees.
+
+Credential-free receipts, both client checks, scans and controller/reboot/restart evidence were copied to Gateway `C:\Users\hello\.cache\forge-lab\private-access\evidence` and WSL `~/.cache/forge-lab/private-access/evidence`. Root keys, operational passwords and signing keys were excluded. Full CA/host recovery and an observed leaf-renewal cycle remain untested; the proxy service restart does not claim a complete post-install VM reboot. The OpenPGP advisory and monitoring-vendor findings remain open.
+
+Recorded browser view: [Grafana through the private HTTPS origin](assets/readme/runtime-private-https.jpg). The request chart includes catalogue reads and rejected order-validation requests; it is not a claim of completed purchases or live availability.

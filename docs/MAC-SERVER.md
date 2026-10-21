@@ -10,7 +10,7 @@ The selected workflow is Gateway development and tests -> ARM64 build -> SSH upl
 
 ## Access and packet path
 
-**Home return, 21 October 2026:** the user moved the Mac home and requested a clean reboot. Its new DHCP address is `192.168.1.27`; Tailscale remains `100.64.68.77`. A new boot ID, all nine running containers, API/Grafana readiness and the unchanged ten-table fingerprint were verified. The new [private CA/HTTPS profile](PRIVATE-ACCESS.md) is being accepted separately; the SSH forward below remains available. The following office placement paragraph describes the earlier session.
+**Home return, 21 October 2026:** the user moved the Mac home and requested a clean reboot. Its new DHCP address is `192.168.1.27`; Tailscale remains `100.64.68.77`. A new boot ID, all nine running containers, API/Grafana readiness and the unchanged ten-table fingerprint were verified. The new [private CA/HTTPS profile](PRIVATE-ACCESS.md) has passed its client/restart/convergence acceptance; the SSH forward below remains available. The following office placement paragraph describes the earlier session.
 
 Current placement, verified 2026-10-21: Gateway is at home; `mac-svr` is on office Wi-Fi. The office-only LAN address `192.168.1.108` is inventory information, not the Gateway connection target. Use Tailscale `100.64.68.77` through `forge-mac` for SSH, SCP and browser tunnels. An observed DERP relay path works across these networks; do not assume a direct LAN path or configure router forwarding.
 

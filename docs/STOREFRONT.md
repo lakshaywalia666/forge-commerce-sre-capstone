@@ -59,7 +59,7 @@ flowchart LR
 
 The Vite proxy keeps browser requests on the storefront origin. The API permits browser writes from the exact loopback storefront origins on port 5174; unrelated origins, including the dashboard's port 5173, are rejected. There is no broad CORS allowance. Owner credentials remain in the migration process, and no database credentials are sent to the browser.
 
-The generated build is a static bundle. On the Mac it is served by the Go API from a protected release directory, on the same origin, through an SSH local forward over Tailscale. Vite remains the local development server. Multi-user production hosting, identity and direct browser HTTPS remain later milestones.
+The generated build is a static bundle served by the Mac Go API on the same origin. The configured lab now has [private DNS/local-CA HTTPS](PRIVATE-ACCESS.md); the SSH forward remains available and Vite remains the local development server. Multi-user identity and production hosting remain separate milestones.
 
 ## Retry behavior and storage boundaries
 

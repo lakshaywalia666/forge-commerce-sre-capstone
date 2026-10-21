@@ -14,7 +14,7 @@ A real commerce workload. Native AMD64 and ARM64 execution. Signed releases. Con
 
 [Architecture](#architecture) · [Gallery](#gallery) · [Quick start](#quick-start) · [Delivery](#delivery) · [Security](#security) · [Roadmap](#roadmap) · [Runbooks](#runbooks)
 
-[**↗ GitHub Actions**](https://github.com/lakshaywalia666/forge/actions/workflows/forge-ci.yml) &nbsp; / &nbsp; [**↗ Latest acceptance**](docs/DELIVERY.md#acceptance-on-2026-10-21) &nbsp; / &nbsp; [**↗ Learning capstone**](docs/LEARNING-CAPSTONE.md)
+[**↗ GitHub Actions**](https://github.com/lakshaywalia666/forge/actions/workflows/forge-ci.yml) &nbsp; / &nbsp; [**↗ Latest acceptance**](docs/PRIVATE-ACCESS.md#acceptance) &nbsp; / &nbsp; [**↗ Learning capstone**](docs/LEARNING-CAPSTONE.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/stack-dark.svg">
@@ -240,7 +240,7 @@ Checkout does not depend on broker availability: the committed outbox can be pub
 
 **A successful build does not automatically deploy.** GitHub coordinates the job; Gateway does the work. Promotion is a separate reviewed CLI operation. The existing patch procedure assumes an idle lab and matching migration checksums. It briefly stops consumers and does not provide zero-downtime deployment or general schema migration automation.
 
-If candidate health fails, the controller selects the previous app images against the **same authoritative database**. It never overwrites newer data with an older dump. Isolated rollback-controller tests pass; a forced failing live rollout and abrupt-power-loss recovery drill remain future work.
+If candidate health fails, the controller selects the previous app images against the **same authoritative database**. It never overwrites newer data with an older dump. A live stale-budget check exercised image rollback; [its verifier repair and successful retry](docs/PRIVATE-ACCESS.md#corrections-verified-during-rollout) are recorded. Isolated controller tests also pass. A deliberately injected live health failure and abrupt-power-loss recovery remain future work.
 
 [CI internals and artifact format →](docs/CI.md) · [Plan/apply commands and trust model →](docs/DELIVERY.md)
 
@@ -258,7 +258,7 @@ If candidate health fails, the controller selects the previous app images agains
 | **Application runtime** | Non-root application processes, read-only roots, dropped capabilities, limits, mounted scoped credentials and private backend networking |
 | **Telemetry** | Bounded labels/export queues, redaction, failure visibility and no order IDs or request keys in metric labels |
 
-The trusted lab operator controls Docker, the runner and the signer. These are **not independent security principals**. Private signing uses a managed lab key without public transparency, and no SLSA security level is claimed. Root/Docker administrators can bypass the delivery CLI. Vendor monitoring-image findings remain tracked in [OBSERVABILITY.md](docs/OBSERVABILITY.md); an application scan does not clear the whole fleet.
+The trusted lab operator controls Docker, the runner and the signer. These are **not independent security principals**. Private signing uses a managed lab key without public transparency, and no SLSA security level is claimed. Root/Docker administrators can bypass the delivery CLI. Vendor monitoring-image findings remain tracked in [OBSERVABILITY.md](docs/OBSERVABILITY.md), and one native proxy advisory in [PRIVATE-ACCESS.md](docs/PRIVATE-ACCESS.md); an application scan does not clear the whole fleet.
 
 <a id="observability"></a>
 
@@ -302,6 +302,8 @@ The launchers below target the configured **Gateway Windows + Ubuntu WSL lab**. 
 <summary><strong>Option A — open the real Mac-hosted application</strong></summary>
 
 From the existing Gateway checkout, with the Mac VM and Tailscale online:
+
+Configured clients can open [Forge Supply over private HTTPS](https://mac-svr.tail4b0f9e.ts.net/) and [Grafana](https://mac-svr.tail4b0f9e.ts.net:8443/d/forge-runtime) after [pinning the public lab root](docs/PRIVATE-ACCESS.md#pin-and-trust-the-public-root). The SSH-forward commands remain available:
 
 ```powershell
 .\scripts\mac.cmd tunnel
@@ -402,7 +404,7 @@ The roadmap is dependency-driven. Heavy profiles run separately within the verif
 | Track | Current foundation | Next substantive work |
 | --- | --- | --- |
 | **Host reproducibility** | Guarded Ansible baseline; fresh AMD64 VM provisioning, drift checks and real DB/API restore | ARM64 cold rebuild, enrollment/key recovery and broader tool/host coverage |
-| **Network and ingress** | Private SSH/Tailscale and loopback service publishing | Local DNS/HTTPS, PKI, traffic policy and packet-level troubleshooting |
+| **Network and ingress** | MagicDNS, local-CA HTTPS, exact origins, private listeners and certificate failure/restart checks | CA recovery/rotation, identity, traffic policy and packet-level troubleshooting |
 | **CI and supply chain** | Both native suites, signed evidence and independent patch gate | Registry publication/admission and a separately authorized release signer |
 | **Kubernetes and GitOps** | Compose runtime and OCI application artifacts | K3s/containerd, Helm/Kustomize, Argo CD/Rollouts and controller exercises |
 | **Identity and secrets** | Scoped service roles and mounted operational credentials | Keycloak/OIDC, SOPS/age, OpenBao and rotation/recovery exercises |

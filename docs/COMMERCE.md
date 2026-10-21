@@ -1,5 +1,7 @@
 # Real commerce service: orders and inventory
 
+Current Mac access also includes [private DNS/local-CA HTTPS](PRIVATE-ACCESS.md). Its API accepts one explicitly configured canonical HTTPS origin alongside development origins. The historical Gateway-only reservation slice below predates TLS and durable fake payments; it does not describe the full current container deployment.
+
 Current behavior also includes [asynchronous fake payments](PAYMENTS.md) in the Mac container profile. New orders reserve stock and enqueue a task transactionally. POST retries retain the original reservation receipt; GET shows current `reserved`, `confirmed` or `payment_failed` state, with a separate payment-status endpoint. The older Gateway launcher starts API/database only; a worker is required to advance payments there. Historical reservation-only details below describe the first slice.
 
 The second coding slice runs a Go API and PostgreSQL on Gateway. A separate native ARM64 Ubuntu deployment now runs on the Mac: see [MAC-SERVER.md](MAC-SERVER.md). The environments have independent databases. The three products and all orders are synthetic. This workload gives the future platform something with real correctness and recovery requirements to operate.

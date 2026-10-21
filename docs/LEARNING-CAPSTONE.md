@@ -4,6 +4,8 @@ Finalized: 2026-10-19. Purpose: learning and engineering evidence. Updated 2026-
 
 ## 1. What we are building
 
+The additional [private HTTPS/local PKI slice](PRIVATE-ACCESS.md) now has live Windows/WSL, origin-boundary, restart and convergence evidence. The CA and renewal stay on the Mac. This does not complete identity, cluster ingress or full CA recovery.
+
 An internal developer platform that builds, deploys, secures, observes, and recovers an event-driven application. A separate failure range deliberately damages disposable instances of the system so the operator must diagnose, repair, and explain them.
 
 Three connected deliverables:

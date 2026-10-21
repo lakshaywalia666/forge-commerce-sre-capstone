@@ -27,10 +27,10 @@ def require(value, message):
         raise RuntimeError(message)
 
 
-def request(port, path, origin=None):
+def request(port, path, origin=None, body=None):
     url = "https://" + DOMAIN + ("" if port == 443 else ":" + str(port)) + path
     headers = {} if origin is None else {"Origin": origin, "Content-Type": "application/json"}
-    req = urllib.request.Request(url, headers=headers, data=None if origin is None else b"{}")
+    req = urllib.request.Request(url, headers=headers, data=None if origin is None else json.dumps(body or {}).encode())
     # Private ingress must work directly, independently of corporate HTTP proxies.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
         urllib.request.HTTPSHandler(context=ssl.create_default_context(cafile=CA_FILE)))
@@ -117,10 +117,16 @@ def main():
     require(status == 200 and json.loads(body)["database"] == "ok", "Grafana database unavailable through HTTPS")
     status, body, _ = request(8443, "/d/forge-runtime")
     require(status == 200 and b"grafana" in body.lower(), "Grafana dashboard unavailable")
+    status, body, _ = request(8443, "/api/ds/query", "https://" + DOMAIN + ":8443", {
+        "from": "now-5m", "to": "now", "queries": [{"refId": "A", "datasource": {"type": "prometheus", "uid": "forge-prometheus"},
+        "expr": "up", "instant": True, "intervalMs": 1000, "maxDataPoints": 10}]})
+    query = json.loads(body).get("results", {}).get("A", {})
+    require(status == 200 and query.get("status") == 200 and query.get("frames") and not query.get("error"),
+            "Grafana read-only datasource query failed through HTTPS/origin checks")
     result["tls_negative_controls"] = negative_tls()
     with ThreadPoolExecutor(max_workers=4) as pool:
         result["blocked_raw_ports"] = sorted(pool.map(closed, (80, 3000, 3200, 5432, 8081, 9090)))
-    result.update(status="passed", browser_origin_checks=5, business_writes=0)
+    result.update(status="passed", browser_origin_checks=5, grafana_datasource_query_passed=True, business_writes=0)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
