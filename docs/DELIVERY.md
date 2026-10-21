@@ -8,7 +8,7 @@ GitHub Free supports private repositories and currently documents self-hosted ru
 
 Only pushes to `main` and manual dispatches on `main` run `.github/workflows/forge-ci.yml`. It selects the `forge-gateway` runner, pins checkout to a full commit, disables persisted checkout credentials, grants read-only workflow permissions and serializes releases. `ci/run.py` also holds a host file lock so a local invocation cannot race the workflow's mutable build tags.
 
-The runner resides in WSL `/home/lw/.local/share/forge-ci/github-runner`, outside OneDrive. Its user service is `forge-github-runner.service`. Use `systemctl --user status forge-github-runner`. A dedicated SSH deploy key supports operator Git pushes; its private half stays in WSL `~/.ssh`. The account PAT used for bootstrap is not persisted by setup. Runner registration credentials live in its protected runner directory.
+The runner resides in WSL `/home/lw/.local/share/forge-ci/github-runner`, outside OneDrive. The official `sudo ./svc.sh install lw` and `sudo ./svc.sh start` install its system service, running as `lw` with current supplementary groups. Use `systemctl status actions.runner.lakshaywalia666-forge.forge-gateway-wsl`. The repository's Gateway unit file is a readable system-unit example, not an additional installed runner. A dedicated SSH deploy key supports operator Git pushes; its private half stays in WSL `~/.ssh`. The account PAT used for bootstrap is not persisted by setup. Runner registration credentials live in its protected runner directory.
 
 This is a trusted single-operator lab. Its runner account has Docker access, the lab signer and Tailscale SSH access; these are not independent security principals. Anyone who can change repository workflow code controls that account. Do not admit untrusted contributors or fork/PR execution to it. Private branch protection and environment approvals are not assumed available on GitHub Free. Production needs separate build/release identities and disposable execution hosts.
 
@@ -64,3 +64,5 @@ Root/Docker administrators can bypass this CLI. It is an independently installed
 ## Acceptance
 
 `ci/test_release_control.py` exercises exact Git binding and rejections, stale-plan rejection before image load, symlink rejection, successful patch selection, candidate health failure with app-only rollback, and recovery from a database-read error after consumers stop. These isolated controller tests do not claim a failed candidate was deliberately deployed live. Real GitHub job and Mac promotion results are added only after completion.
+
+The first real push exposed a stale user-manager group list: interactive WSL shells had the Docker group, but the already-running user systemd manager did not. That job stopped at its first Docker build and produced no accepted release. Installing the official system service as `lw` refreshes group membership without widening Docker socket permissions or restarting unrelated user services.
