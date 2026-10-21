@@ -23,6 +23,16 @@ ROOT = Path("/etc/forge/containers")
 SETTINGS = ROOT / "settings.json"
 VOLUME = "forge-runtime-pgdata"
 ENV = dict(os.environ, COMPOSE_MENU="false")
+MONITORING_BUDGETS = {
+    'collector': (192 * 1024 * 1024, 500_000_000),
+    'prometheus': (384 * 1024 * 1024, 500_000_000),
+    'tempo': (512 * 1024 * 1024, 500_000_000),
+    'grafana': (768 * 1024 * 1024, 1_000_000_000),
+}
+
+
+def monitoring_budget_matches(service, host_config):
+    return (host_config['Memory'], host_config['NanoCpus']) == MONITORING_BUDGETS[service]
 
 
 def run(args, **kwargs):
@@ -380,11 +390,11 @@ def verify():
                 require(item["Config"]["User"]=="10001:10001" and {m["Destination"] for m in item["Mounts"]}==expected,service+" has only its scoped database and broker files")
         require({m["Destination"] for m in api["Mounts"]}=={"/run/secrets/app_url"},"API has no broker or worker credential")
     if config().get('telemetry_enabled'):
-        for service,uid,limit in [('collector','10001:10001',192),('prometheus','65534:65534',384),('tempo','10001:10001',512),('grafana','472:472',384)]:
+        for service,uid in [('collector','10001:10001'),('prometheus','65534:65534'),('tempo','10001:10001'),('grafana','472:472')]:
             identity=compose('ps','-q',service,stdout=subprocess.PIPE).stdout.decode().strip()
             item=json.loads(read(['docker','inspect',identity]))[0]
             require(item['State']['Running'] and item['Config']['User']==uid and item['HostConfig']['ReadonlyRootfs'],service+' is running non-root with read-only root')
-            require(item['HostConfig']['Memory']==limit*1024*1024 and 'ALL' in item['HostConfig']['CapDrop'] and item['HostConfig']['RestartPolicy']['Name']=='unless-stopped',service+' has its budget, dropped capabilities and restart policy')
+            require(monitoring_budget_matches(service,item['HostConfig']) and 'ALL' in item['HostConfig']['CapDrop'] and item['HostConfig']['RestartPolicy']['Name']=='unless-stopped',service+' has its exact memory/CPU budgets, dropped capabilities and restart policy')
             require(not any(m['Destination']=='/var/run/docker.sock' for m in item['Mounts']),service+' has no Docker socket')
             bindings=item['HostConfig']['PortBindings'] or {}
             require(all(b['HostIp']=='127.0.0.1' for group in bindings.values() for b in group),service+' publishes only to loopback, if at all')

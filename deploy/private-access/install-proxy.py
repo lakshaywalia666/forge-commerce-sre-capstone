@@ -49,6 +49,14 @@ def binary_bytes(path, expected):
     return data
 
 
+def validate_local_config(selected):
+    policies = selected["apps"]["tls"]["automation"]["policies"]
+    require(policies == [{"subjects": [DOMAIN], "issuers": [{"module": "internal", "ca": "local"}]}]
+            and selected["apps"]["tls"]["certificates"] == {"automate": [DOMAIN]}
+            and all(s["automatic_https"] == {"disable": True} for s in selected["apps"]["http"]["servers"].values()),
+            "Require explicit local issuance with automatic HTTP certificate policy disabled")
+
+
 def install(binary_path):
     require(os.geteuid() == 0 and socket.gethostname() == "mac-svr" and os.uname().machine == "aarch64",
             "Root installation requires the dedicated ARM64 Mac")
@@ -73,9 +81,10 @@ def install(binary_path):
     except KeyError:
         run("useradd", "--system", "--user-group", "--home-dir", str(HOME), "--shell", "/usr/sbin/nologin", "forge-ingress")
         uid = pwd.getpwnam("forge-ingress").pw_uid
-    for path in (Path("/opt/forge/ingress"), Path("/etc/forge/ingress")):
+    for path in (Path("/opt/forge/ingress"), Path("/etc/forge-ingress")):
         require(not path.is_symlink(), "Unexpected ingress directory symlink")
         path.mkdir(parents=True, exist_ok=True, mode=0o755)
+        path.chmod(0o755)
     # Only this service account can read the CA's private material.
     require(not HOME.is_symlink(), "Unexpected CA state directory symlink")
     HOME.mkdir(exist_ok=True, mode=0o700)
@@ -85,20 +94,18 @@ def install(binary_path):
     binary_changed = write(executable, binary, 0o755)
     require(subprocess.check_output([executable, "version"], text=True).startswith("v2.11.7-forge.1"),
             "Installed Caddy reports an unexpected version")
-    candidate = cache / "Caddyfile"
-    candidate.write_bytes((HERE / "Caddyfile").read_bytes())
+    candidate = cache / "caddy.json"
+    candidate.write_bytes((HERE / "caddy.json").read_bytes())
+    selected = json.loads(candidate.read_text())
+    validate_local_config(selected)
     # Validate as the service account, using only its private persistent storage.
     candidate.chmod(0o644)
     # Cache stays root-only; validate a public staged copy in the config folder.
-    staged = Path("/etc/forge/ingress/.Caddyfile-validate")
+    staged = Path("/etc/forge-ingress/.caddy-validate.json")
     write(staged, candidate.read_bytes(), 0o644)
     run("runuser", "-u", "forge-ingress", "--", "env", "XDG_DATA_HOME=" + str(HOME), "XDG_CONFIG_HOME=" + str(HOME),
-        str(executable), "validate", "--config", str(staged), "--adapter", "caddyfile")
-    adapted = json.loads(subprocess.check_output([executable, "adapt", "--config", staged, "--adapter", "caddyfile"], text=True))
-    policies = adapted["apps"]["tls"]["automation"]["policies"]
-    require(policies and all(p.get("issuers") == [{"module": "internal"}] for p in policies),
-            "Only the local certificate issuer may be used")
-    target = Path("/etc/forge/ingress/Caddyfile")
+        str(executable), "validate", "--config", str(staged))
+    target = Path("/etc/forge-ingress/caddy.json")
     unit = Path("/etc/systemd/system/forge-ingress.service")
     require(not unit.exists() or b"Description=Forge private HTTPS and local certificate authority" in unit.read_bytes(),
             "Refusing to overwrite an unrelated systemd service")

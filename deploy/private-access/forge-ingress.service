@@ -16,8 +16,8 @@ RuntimeDirectoryMode=0700
 Environment=XDG_DATA_HOME=/var/lib/forge-ingress
 Environment=XDG_CONFIG_HOME=/var/lib/forge-ingress
 Environment=GOMEMLIMIT=64MiB
-ExecStart=/opt/forge/ingress/caddy run --config /etc/forge/ingress/Caddyfile --adapter caddyfile
-ExecReload=/opt/forge/ingress/caddy reload --config /etc/forge/ingress/Caddyfile --adapter caddyfile --address unix//run/forge-ingress/admin.sock
+ExecStart=/opt/forge/ingress/caddy run --config /etc/forge-ingress/caddy.json
+ExecReload=/opt/forge/ingress/caddy reload --config /etc/forge-ingress/caddy.json --address unix//run/forge-ingress/admin.sock
 Restart=on-failure
 RestartSec=5s
 TimeoutStartSec=60
@@ -40,6 +40,9 @@ RestrictSUIDSGID=true
 RestrictRealtime=true
 RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
 LockPersonality=true
+IPAddressDeny=any
+IPAddressAllow=localhost
+IPAddressAllow=100.64.0.0/10
 
 [Install]
 WantedBy=multi-user.target

@@ -23,7 +23,7 @@ flowchart LR
 
 ## Trust and boundaries
 
-The [Caddyfile](../deploy/private-access/Caddyfile) explicitly selects `tls internal` and `local_certs`; installation verifies that adapted JSON contains only the internal issuer. Automatic HTTP redirects and HTTP/3 are disabled. HTTPS binds only the Mac's Tailscale IPv4. Backend listeners remain private. No Tailscale Serve/Funnel, router forwarding, hosts-file or static-IP change is used.
+The [explicit JSON profile](../deploy/private-access/caddy.json) selects the internal issuer for one named subject and explicitly automates that certificate. HTTP automatic certificate-policy generation and HTTP/3 are disabled. The installer rejects implicit subjects, a public issuer or re-enabled HTTP automatic policy generation. HTTPS binds only the Mac's Tailscale IPv4. Backend listeners remain private. No Tailscale Serve/Funnel, router forwarding, hosts-file or static-IP change is used.
 
 Caddy's root is trusted only where its public certificate is explicitly installed or selected. Windows installation targets **CurrentUser/Root**, after checking DER SHA256 against the pinned-SSH receipt. This authorizes certificates issued by that CA in the user's trust store. Protect its private keys and remove that matching root when retiring the lab. WSL checks select an explicit CA file without changing system trust. Private keys never enter source/OneDrive or leave the Mac. See [Caddy local HTTPS](https://caddyserver.com/docs/automatic-https#local-https) and [internal issuer settings](https://caddyserver.com/docs/caddyfile/options#local-certs).
 
@@ -48,7 +48,7 @@ The selected proxy is **Caddy 2.11.7-forge.1**, rebuilt from the [official 2.11.
 
 The upstream prebuilt executable's binary scan reported 14 advisories, including outdated Go 1.26.8 and x/net v0.59.0. It was never installed as the service. The rebuilt binary removes those 13 fixed reports but still reports **GO-2026-5932**, an unmaintained OpenPGP dependency with no fixed version. The binary scan exits 3; it is not a clean scan and no advisory is suppressed. This configuration issues local ECDSA certificates and does not offer OpenPGP functionality; that scope does not prove the dependency is universally unreachable. Removal/replacement of the legacy parser remains remediation work. Native proxy findings are separate from application-image CI gates, just as existing monitoring-vendor findings are. Do not present this lab profile as production security acceptance.
 
-The dedicated `forge-ingress` account has no login or Docker group. Private state/admin socket directories are mode 0700. The systemd service has only `CAP_NET_BIND_SERVICE`, a read-only system, restricted address families, 192 MiB hard memory, 64 MiB Go soft limit, half a CPU and 64 tasks. This adds a native service and retains nine Docker services.
+The dedicated `forge-ingress` account has no login, Docker membership or access to the protected `/etc/forge` parent. Its public configuration is in separate `/etc/forge-ingress`. Private state/admin socket directories are mode 0700. The systemd service has only `CAP_NET_BIND_SERVICE`, a read-only system, restricted address families, 192 MiB hard memory, 64 MiB Go soft limit, half a CPU and 64 tasks. Its cgroup IP filter permits loopback and Tailscale IPv4 only, denying public egress. This adds a native service and retains nine Docker services.
 
 Validation uses the service account and persistent CA state. Repeat application retains CA identity and avoids replacing converged API/service processes. The proxy installer saves/restores its previous unit/config on startup failure; it does not downgrade the pinned binary as a workload rollback. Inspect unfamiliar existing configuration/accounts before adopting them.
 
@@ -99,6 +99,14 @@ sudo python3 <reviewed-source>/deploy/private-access/configure.py --disable
 ```
 
 Reapply reviewed configuration to restore it. Remove Windows trust using the same script/file/fingerprint with `-Remove`; never delete other roots. After host loss, review the node identity and either securely recover the CA or explicitly enroll a new fingerprint on clients. Silently replacing trusted roots is not recovery.
+
+## Corrections verified during rollout
+
+The first Caddyfile adapted to an internal catch-all policy, but Caddy's HTTP automation added a special `.ts.net` manager policy at runtime. That path attempted public ACME: an account was registered, but both domain challenges failed with NXDOMAIN and no public certificate was issued. The proxy was stopped and its unit rolled back. An adapted-config check alone was insufficient. The final JSON disables that HTTP automation and declares the exact internally issued subject/certificate explicitly. A separate cgroup test first connected to the public target without restrictions, then proved the same TCP target was blocked under the service's IP policy while loopback remained reachable. The final served chain verifies against the Mac-generated root. The earlier accidental request remains part of the incident record; it is not described as a successful all-local issuance.
+
+The first unprivileged validation also exposed restrictive-umask directory modes and the existing protected `/etc/forge` parent. Public binary/config directory modes are now explicit, and the proxy uses separate `/etc/forge-ingress`; the application credential directory permissions were not widened.
+
+A signed application promotion then encountered the old 384 MiB Grafana assertion left in the maintenance controller after its measured 768 MiB adjustment. It selected the previous application images without restoring the database; rollback verification hit the same stale assertion. The corrected predicate requires exact current memory **and CPU** budgets. A new CI consistency check resolves Compose independently and rejects the stale 384 MiB, oversized and wrong-CPU fixtures. The previous failed plan remains audit evidence; retry requires a fresh plan after validating the repaired controller.
 
 ## Acceptance
 

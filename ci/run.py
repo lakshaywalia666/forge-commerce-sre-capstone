@@ -70,6 +70,7 @@ class Pipeline:
         self.step("trust-policy-tests", [self.tools["opa"], "test", "policies", "--verbose"])
         self.step("release-control-tests", [sys.executable, "ci/test_release_control.py"])
         self.step("private-ingress-controls", [sys.executable, "deploy/private-access/test_configure.py"])
+        self.step("monitoring-budget-consistency", [sys.executable, "deploy/containers/test_observability_budgets.py"])
         common = ["docker", "buildx", "build", "--builder", "default", "--progress", "plain"]
         self.step("unit-race-frontend", common + ["--file", "ci/Dockerfile", "--target", "checks", "--build-arg", "CI_RUN_ID=" + self.identity, "--output", "type=local,dest=" + str(self.bundle / "unit-results"), "."])
         self.step("dependency-vulns", [self.tools["trivy"], "fs", "--scanners", "vuln", "--include-dev-deps", "--severity", "HIGH,CRITICAL", "--exit-code", "1", "--format", "json", "--output", self.bundle / "dependency-vulns.json", "--timeout", "5m", self.source], timeout=420)

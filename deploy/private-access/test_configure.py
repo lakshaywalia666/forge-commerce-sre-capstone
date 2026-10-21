@@ -1,5 +1,7 @@
 """Security boundaries for the root-operated private ingress helpers."""
 import importlib.util
+import copy
+import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -18,6 +20,21 @@ proxy = module("forge_proxy", "install-proxy.py")
 
 
 class BoundaryTests(unittest.TestCase):
+    def test_implicit_certificate_policy_and_public_issuer_rejected(self):
+        selected = json.loads(Path(__file__).with_name("caddy.json").read_text())
+        proxy.validate_local_config(selected)
+        for fault in ("implicit", "public", "automatic"):
+            bad = copy.deepcopy(selected)
+            policy = bad["apps"]["tls"]["automation"]["policies"][0]
+            if fault == "implicit":
+                policy.pop("subjects")
+            elif fault == "public":
+                policy["issuers"] = [{"module": "acme"}]
+            else:
+                bad["apps"]["http"]["servers"]["storefront"]["automatic_https"] = {"disable_redirects": True}
+            with self.assertRaisesRegex(RuntimeError, "explicit local issuance"):
+                proxy.validate_local_config(bad)
+
     def test_wrong_host_denied_before_any_command(self):
         with patch.object(access.os, "geteuid", return_value=0), patch.object(access.socket, "gethostname", return_value="other-host"), patch.object(access, "read") as command:
             with self.assertRaisesRegex(RuntimeError, "enrolled ARM64"):

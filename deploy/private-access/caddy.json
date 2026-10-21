@@ -1,0 +1,28 @@
+{
+  "admin": {"listen": "unix//run/forge-ingress/admin.sock"},
+  "apps": {
+    "pki": {"certificate_authorities": {"local": {"name": "Forge Lab Private CA", "install_trust": false}}},
+    "tls": {
+      "certificates": {"automate": ["mac-svr.tail4b0f9e.ts.net"]},
+      "automation": {"policies": [{"subjects": ["mac-svr.tail4b0f9e.ts.net"], "issuers": [{"module": "internal", "ca": "local"}]}]}
+    },
+    "http": {
+      "servers": {
+        "storefront": {
+          "listen": ["100.64.68.77:443"],
+          "tls_connection_policies": [{}],
+          "automatic_https": {"disable": true},
+          "protocols": ["h1", "h2"],
+          "routes": [{"match": [{"host": ["mac-svr.tail4b0f9e.ts.net"]}], "handle": [{"handler": "reverse_proxy", "upstreams": [{"dial": "127.0.0.1:8081"}]}], "terminal": true}]
+        },
+        "grafana": {
+          "listen": ["100.64.68.77:8443"],
+          "tls_connection_policies": [{}],
+          "automatic_https": {"disable": true},
+          "protocols": ["h1", "h2"],
+          "routes": [{"match": [{"host": ["mac-svr.tail4b0f9e.ts.net"]}], "handle": [{"handler": "reverse_proxy", "upstreams": [{"dial": "127.0.0.1:3000"}]}], "terminal": true}]
+        }
+      }
+    }
+  }
+}

@@ -57,7 +57,7 @@ The application is intentionally useful enough to make operations matter. **Forg
 
 ## 🏗️ The architecture
 
-**Gateway is at home. The Mac is at the office.** Private cross-site SSH and file transfer use Tailscale. Office DHCP addresses are inventory, not a fallback connection route. The Mac runs Ubuntu ARM64 in VMware Fusion; Gateway's Ubuntu WSL runs the AMD64 builder and repository-scoped GitHub Actions runner.
+**Gateway and the Mac communicate through Tailscale**, including when placed on different home/office networks. The Mac returned home on 21 October; its current LAN address is inventory, not a replacement connection target. The Mac runs Ubuntu ARM64 in VMware Fusion; Gateway's Ubuntu WSL runs the AMD64 builder and repository-scoped GitHub Actions runner. The architecture artwork records the earlier home/office placement.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/architecture-dark.svg">
@@ -385,6 +385,7 @@ Normal development also triggers the repository's workflow when trusted code is 
 | Host configuration and rehearsal | **Ansible Core · cloud-init · QEMU** | Guard the target, recreate a host baseline, detect/repair drift and rehearse real database/API recovery |
 | Durable data and events | **PostgreSQL · RabbitMQ** | Transactional state, outbox/inbox processing, acknowledgements and retry schedules |
 | Private connectivity | **Tailscale · OpenSSH** | Pinned private access between home Gateway and office VM |
+| Private web access | **MagicDNS · Caddy · local PKI · Windows trust store** | Certificates and renewal on the Mac, exact browser origins and private HTTPS; [rollout and current evidence](docs/PRIVATE-ACCESS.md) |
 | Delivery | **Git · GitHub Actions · self-hosted runner · Python/Bash tooling** | Bind code to evidence; separate candidate creation from promotion |
 | Source and artifact security | **Gitleaks · Trivy · Syft · Cosign · OPA** | Detect, inventory, authenticate and deny invalid evidence |
 | Telemetry and load | **OpenTelemetry · Prometheus · Grafana · Tempo · k6** | Explain request paths, latency, backlog, missing data and bounded load |
@@ -431,6 +432,7 @@ Forge/
 ├── deploy/
 │   ├── containers/       # Runtime Compose profile and operational controller
 │   ├── observability/    # Collector, metrics, traces, dashboards and rules
+│   ├── private-access/   # Local certificate authority, HTTPS and client checks
 │   └── promotion/        # Independently installed Mac verification/patch gate
 ├── infra/                # Ansible baseline, guarded inventory and host/recovery tools
 ├── experiments/          # Scoped load/observability exercises
@@ -457,6 +459,7 @@ Forge/
 | [🚦 GitHub delivery](docs/DELIVERY.md) | Runner identity, independent verification, promotion and accepted release IDs |
 | [💾 Fresh VM recovery](docs/RECOVERY-2026-10-20.md) | Reconstructed server and independent Gateway restore |
 | [🧱 Host automation](docs/HOST-AUTOMATION.md) | Ansible, fresh-VM convergence/drift/recovery and verified root storage growth |
+| [🔒 Private HTTPS](docs/PRIVATE-ACCESS.md) | Local CA, client trust, renewal, network restrictions and incident corrections |
 | [🧪 Failure exercises](docs/FAILURE-EXERCISES.md) | Controlled incident targets and final examinations |
 | [🛠️ Network incident](docs/INCIDENT-2026-10-21-NETWORK.md) | Suspend/resume diagnosis, bridge repair and mitigation |
 | [🐧 Mac server](docs/MAC-SERVER.md) | Host history, services, tooling and operational layout |
