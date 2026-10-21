@@ -1,0 +1,13 @@
+[Unit]
+Description=Forge private repository GitHub Actions runner
+
+[Service]
+Type=simple
+WorkingDirectory=/home/lw/.local/share/forge-ci/github-runner
+ExecStart=/home/lw/.local/share/forge-ci/github-runner/run.sh
+Restart=always
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=default.target
