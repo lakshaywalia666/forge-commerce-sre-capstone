@@ -32,7 +32,7 @@ Later that day the original VM was destroyed. [Fresh reconstruction](RECOVERY-20
 
 ## M3 - Instrumentation and performance baseline
 
-The real API, relay and worker now emit [OpenTelemetry metrics/traces](OBSERVABILITY.md) through the collector into live Prometheus/Tempo/Grafana. The provisioned dashboards expose request rate/latency/errors, durable backlog, outcomes and measurement freshness. The controlled worker/collector incidents and read-only k6 baseline are the acceptance slice; upstream monitoring-image findings remain explicit. Local CI artifact trust has since passed; Git-backed triggers, registry admission/promotion and vendor security remediation remain. Full M2 still includes Ansible host recreation and remaining reproducibility work.
+The real API, relay and worker now emit [OpenTelemetry metrics/traces](OBSERVABILITY.md) through the collector into live Prometheus/Tempo/Grafana. The provisioned dashboards expose request rate/latency/errors, durable backlog, outcomes and measurement freshness. The controlled worker/collector incidents and read-only k6 baseline are the acceptance slice; upstream monitoring-image findings remain explicit. Local CI artifact trust has since passed; Private GitHub triggers and guarded Mac patch promotion have now passed; registry admission and vendor security remediation remain. Full M2 still includes Ansible host recreation and remaining reproducibility work.
 
 - Instrument request/message paths with OTel; add metrics, logs, traces and baseline alerts.
 - Establish synthetic data, request mix, load envelope, latency/error targets, monitoring overhead and retention budgets.
@@ -41,7 +41,7 @@ The real API, relay and worker now emit [OpenTelemetry metrics/traces](OBSERVABI
 
 ## M4 - CI and artifact trust
 
-The [on-demand local CI pipeline](CI.md) passed end-to-end acceptance on 2026-10-21, run `20261021T062536Z-8c71bfea`. Gateway performs isolated checks/builds, dependency/image scans, SBOM generation and signing; the office Mac passed a native ARM64 disposable suite over Tailscale. A release verifier enforces trusted-key/source selection, hashes, provenance subjects, report platform binding and OPA policy. Eight policy tests, three seeded build/source controls and eight artifact/report rejection controls passed. Git-backed triggers, registry publication/admission and a separately authorized signer remain pending; do not mark full M4 complete from the local runner alone.
+The [on-demand local CI pipeline](CI.md) passed end-to-end acceptance on 2026-10-21, run `20261021T062536Z-8c71bfea`. Gateway performs isolated checks/builds, dependency/image scans, SBOM generation and signing; the office Mac passed a native ARM64 disposable suite over Tailscale. A release verifier enforces trusted-key/source selection, hashes, provenance subjects, report platform binding and OPA policy. Eight policy tests, three seeded build/source controls and eight artifact/report rejection controls passed. Private GitHub push/manual triggers and independent Mac patch promotion have now passed in run `20261021T071101Z-ece95b49`; see [DELIVERY.md](DELIVERY.md). A real signature rejection preserved all nine live containers, and a verified promotion preserved the database fingerprint. Registry publication/admission and a separately authorized signer remain pending; do not mark full M4 complete.
 
 - Add tests, security scans, isolated builds, image digests, SBOMs, signatures and provenance.
 - Test API contracts, authorization, concurrent state transitions and interrupted worker operations.
