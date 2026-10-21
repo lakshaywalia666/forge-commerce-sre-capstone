@@ -1,0 +1,46 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: forge-lab
+  namespace: argocd
+spec:
+  description: Local-only synthetic commerce profile; no host or production management
+  sourceRepos: [git://forge-git.argocd.svc.cluster.local:9418/forge.git]
+  destinations:
+    - {server: https://kubernetes.default.svc, namespace: forge-k8s}
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - {group: "", kind: ServiceAccount}
+    - {group: "", kind: Service}
+    - {group: apps, kind: Deployment}
+    - {group: apps, kind: StatefulSet}
+    - {group: batch, kind: Job}
+    - {group: networking.k8s.io, kind: NetworkPolicy}
+    - {group: policy, kind: PodDisruptionBudget}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: forge-supply
+  namespace: argocd
+spec:
+  project: forge-lab
+  source:
+    repoURL: git://forge-git.argocd.svc.cluster.local:9418/forge.git
+    targetRevision: main
+    path: chart
+    helm:
+      releaseName: forge-supply
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: forge-k8s
+  syncPolicy:
+    automated:
+      enabled: true
+      prune: true
+      selfHeal: true
+      allowEmpty: false
+    syncOptions: [PruneLast=true, RespectIgnoreDifferences=true]
+    retry:
+      limit: 3
+      backoff: {duration: 5s, factor: 2, maxDuration: 30s}

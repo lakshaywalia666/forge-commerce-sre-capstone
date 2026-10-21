@@ -7,3 +7,4 @@
 *.cmd text eol=lf
 infra/ansible/** text eol=lf
 deploy/private-access/** text eol=lf
+deploy/kubernetes/** text eol=lf

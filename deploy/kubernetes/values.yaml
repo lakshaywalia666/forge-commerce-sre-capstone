@@ -1,0 +1,9 @@
+# This profile uses a separately initialized synthetic database, never Compose data.
+image: docker.io/library/forge-commerce:ci-7cedefbeeac1f983@sha256:8a223732970ea810396cc990ba51ba9fa1af9e8fdf81de04b160833f8ad802ba
+postgresImage: docker.io/library/postgres:18-alpine@sha256:77f585114c32fbca283dc835b0596f4e52b51b4c6662d7810b2f4084f60a1873
+brokerImage: docker.io/library/rabbitmq:4.4.0-alpine@sha256:8668a6ed4a878a6619213d9d5721dd4983ecb662312fe233816e1d1ff8a96753
+apiReplicas: 2
+revision: baseline
+storageClass: local-path
+databaseStorage: 2Gi
+brokerStorage: 1Gi

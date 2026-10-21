@@ -18,6 +18,8 @@ test_unsigned_denied if { not artifact.allow with input as object.union(good, {"
 test_wrong_source_denied if { not artifact.allow with input as object.union(good, {"expected_source": "other"}) }
 test_missing_checks_denied if { not artifact.allow with input as json.patch(good, [{"op": "remove", "path": "/release/checks/scan-amd64"}]) }
 test_failed_tests_denied if { not artifact.allow with input as json.patch(good, [{"op": "replace", "path": "/release/checks/integration-arm64/status", "value": "failed"}]) }
+test_missing_kubernetes_controls_denied if { not artifact.allow with input as json.patch(good, [{"op": "remove", "path": "/release/checks/kubernetes-manifest-controls"}]) }
+test_failed_kubernetes_controls_denied if { not artifact.allow with input as json.patch(good, [{"op": "replace", "path": "/release/checks/kubernetes-manifest-controls/status", "value": "failed"}]) }
 test_missing_architecture_denied if { not artifact.allow with input as json.patch(good, [{"op": "remove", "path": "/release/images/linux~1arm64"}]) }
 test_root_image_denied if { not artifact.allow with input as json.patch(good, [{"op": "replace", "path": "/release/images/linux~1amd64/user", "value": "0"}]) }
 test_missing_provenance_denied if { not artifact.allow with input as json.patch(good, [{"op": "replace", "path": "/release/images/linux~1amd64/provenance", "value": false}]) }

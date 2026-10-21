@@ -384,6 +384,7 @@ Normal development also triggers the repository's workflow when trusted code is 
 | Application and contracts | **Go · TypeScript · React · Vite · SQL · OpenAPI** | Behavior, durable state and inspectable API contracts |
 | Correctness checks | **Go tests/race/vet · Vitest · type checks · native integration suites** | Verify boundaries under concurrency, crashes and storage/transport uncertainty |
 | Runtime and builds | **Ubuntu Linux · systemd · Docker Compose · BuildKit · OCI** | Understand processes, identity, namespaces, storage and artifact formats |
+| Kubernetes and GitOps lab | **K3s · k3d · containerd · Helm · Argo CD Core** | Separate synthetic workload, local Git reconciliation, scoped networking/RBAC and real recovery exercises; [profile and current evidence](docs/KUBERNETES.md) |
 | Host configuration and rehearsal | **Ansible Core · cloud-init · QEMU** | Guard the target, recreate a host baseline, detect/repair drift and rehearse real database/API recovery |
 | Durable data and events | **PostgreSQL · RabbitMQ** | Transactional state, outbox/inbox processing, acknowledgements and retry schedules |
 | Private connectivity | **Tailscale · OpenSSH** | Pinned private access between home Gateway and office VM |
@@ -406,7 +407,7 @@ The roadmap is dependency-driven. Heavy profiles run separately within the verif
 | **Host reproducibility** | Guarded Ansible baseline; fresh AMD64 VM provisioning, drift checks and real DB/API restore | ARM64 cold rebuild, enrollment/key recovery and broader tool/host coverage |
 | **Network and ingress** | MagicDNS, local-CA HTTPS, exact origins, private listeners and certificate failure/restart checks | CA recovery/rotation, identity, traffic policy and packet-level troubleshooting |
 | **CI and supply chain** | Both native suites, signed evidence and independent patch gate | Registry publication/admission and a separately authorized release signer |
-| **Kubernetes and GitOps** | Compose runtime and OCI application artifacts | K3s/containerd, Helm/Kustomize, Argo CD/Rollouts and controller exercises |
+| **Kubernetes and GitOps** | Separate K3s/Helm/Argo CD Core profile; local Git reconciliation and scoped controls | Corrected node-recovery acceptance, vendor remediation, telemetry, team environments and progressive delivery |
 | **Identity and secrets** | Scoped service roles and mounted operational credentials | Keycloak/OIDC, SOPS/age, OpenBao and rotation/recovery exercises |
 | **Runtime and application security** | Source/image gates, constrained containers and policy tests | Semgrep CE, OWASP ZAP, Falco/auditd, Kyverno and posture profiles |
 | **Telemetry and SRE** | Live metrics/traces, alert rules and a k6 baseline | Loki/Alertmanager, declared SLOs, richer incident drills and profiling |
@@ -462,6 +463,7 @@ Forge/
 | [💾 Fresh VM recovery](docs/RECOVERY-2026-10-20.md) | Reconstructed server and independent Gateway restore |
 | [🧱 Host automation](docs/HOST-AUTOMATION.md) | Ansible, fresh-VM convergence/drift/recovery and verified root storage growth |
 | [🔒 Private HTTPS](docs/PRIVATE-ACCESS.md) | Local CA, client trust, renewal, network restrictions and incident corrections |
+| [☸️ Kubernetes and GitOps](docs/KUBERNETES.md) | Isolated K3s/Helm/Argo profile, resource/security boundaries and recovery evidence |
 | [🧪 Failure exercises](docs/FAILURE-EXERCISES.md) | Controlled incident targets and final examinations |
 | [🛠️ Network incident](docs/INCIDENT-2026-10-21-NETWORK.md) | Suspend/resume diagnosis, bridge repair and mitigation |
 | [🐧 Mac server](docs/MAC-SERVER.md) | Host history, services, tooling and operational layout |
