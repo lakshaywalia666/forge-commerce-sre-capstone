@@ -57,7 +57,7 @@ collector preserves instance IDs on exported metrics. This prevents the two API
 replicas from overwriting one another's cumulative counters. Live checks match
 four fresh telemetry instances, including two API instances, to the actual pod
 UIDs without granting the collector a Kubernetes token.
-It labels both signals with `deployment.environment.name=forge-kubernetes` and
+The collector labels both signals with `deployment.environment.name=forge-kubernetes` and
 `k8s.namespace.name=forge-k8s`. Tempo is shared with Compose; its existing runtime
 views may include those traces. The dashboard's trace table filters the Kubernetes
 environment and opens IDs in the existing read-only trace inspector. Metrics use a separate Prometheus, so runtime alerts and time series
@@ -168,7 +168,7 @@ reports and do not replace the latest successful acceptance.
 
 ## Recorded results: 22 October 2026
 
-The worker/collector, trace, permission and Prometheus pod-recovery sequence
+The initial worker/collector, trace, permission and Prometheus pod-recovery sequence
 passed at `03:17:01 UTC` (`08:47:01 IST`). The worker checkout finished in two
 payment attempts with one provider record; its trace included API, relay and
 worker services with the Kubernetes environment. A separate checkout settled
@@ -177,7 +177,7 @@ observation, not a load-test or latency guarantee.
 
 Repeat builds matched both reviewed images and all three binary digests. Repeat
 reconciliation preserved all 15 pod UIDs. Both Applications are Healthy/Synced at
-local Git `3100098fc1f6731ea6bc23a17f410730f7182b2e`. The three image scans have
+local Git `39f7be3a3456666fa25654d4ad95a5aa09026ad1` after the corrections below. The three image scans have
 zero High/Critical occurrences. A whole-node restart also recovered all 15 pods,
 fresh scrapes/heartbeats and the same four PVCs while retaining the post-exercise
 Kubernetes data and primary data. Exact timing and hashes are in the evidence.
@@ -195,6 +195,30 @@ first immediate post-restart count check raced that propagation and its failed
 report is retained. Browser checks also found that anonymous Viewer access cannot
 open Explore: the dashboard now uses a scoped trace table and the existing trace
 inspector without expanding permissions.
+
+Final acceptance repeated the complete worker/collector, trace, access and
+Prometheus persistence sequence at `03:37:14 UTC` (`09:07:14 IST`), including four
+distinct pod identities in telemetry. The updated node-recovery verifier passed
+at `03:38:40 UTC` (`09:08:40 IST`), observed in 85.83 seconds, including six fresh
+ready workload pods. A final repeat reconciliation retained all 15 pod UIDs.
+
+Both derivative OCI archives, receipts, latest scans/SBOMs and digest locks were
+copied outside OneDrive to Gateway under
+`%USERPROFILE%\.cache\forge-lab\kubernetes-monitoring\<recipe-sha256>`.
+Archive checksums, ARM64 scan selection, fresh evidence hashes and SBOM manifest
+bindings passed there. This preserves artifacts off-host; full host restoration
+from this copy has not been tested.
+
+Final implementation `79dd886181ba0b8c8d47b2b5e92d0f54d97f6589` passed full CI
+`20261022T033936Z-988e8762`: 35 recorded checks, both native architectures,
+configuration/alert/freshness regressions, scans/SBOMs, signatures and rejection
+controls. Source SHA256 is
+`03b408893b253d59c53b1e9c4010ae3d4ee63cb461ac644bf4b729739372ec4d`;
+signed release SHA256 is
+`063a65ef23ae62d713ddb7afbe00e0ee26560f1fd16479ed278f98af939d6b5e`.
+The application candidate was not promoted over primary Compose. Both workloads
+retain their accepted `62fd489` application image; Helm enables telemetry through
+environment configuration, including the SDK's standard resource attributes.
 
 ## References
 

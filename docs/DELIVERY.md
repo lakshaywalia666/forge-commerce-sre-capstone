@@ -1,6 +1,16 @@
 # GitHub CI and verified patch delivery
 
-**Latest infrastructure candidate, 22 October:** `19964d0ec067b463a90bb500f015e320e78612ec`
+**Latest infrastructure candidate, Kubernetes monitoring:**
+`79dd886181ba0b8c8d47b2b5e92d0f54d97f6589` passed full run
+`20261022T033936Z-988e8762` with 35 recorded checks, both native architectures,
+native monitoring configuration/alert/freshness tests, scans and signed rejection
+acceptance. Source is `03b408893b253d59c53b1e9c4010ae3d4ee63cb461ac644bf4b729739372ec4d`;
+release is `063a65ef23ae62d713ddb7afbe00e0ee26560f1fd16479ed278f98af939d6b5e`.
+[Live monitoring evidence](KUBERNETES-MONITORING.md) separately covers controlled
+outages, instance identity, trace inspection and node/PVC recovery. No application
+candidate was promoted over primary Compose; both profiles retain `62fd489`.
+
+**Earlier Core infrastructure candidate, 22 October:** `19964d0ec067b463a90bb500f015e320e78612ec`
 passed full run `20261022T025053Z-0b5c2211`, including both native architectures,
 the new add-on archive/recipe controls, scans and signed rejection acceptance.
 Source: `1da0982f6b951795098a74e2304c9afe242e5c09b08eb18c0e832be20e97a3f4`;

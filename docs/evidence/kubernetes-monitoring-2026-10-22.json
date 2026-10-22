@@ -6,29 +6,61 @@
     "secrets_exec_writes_denied": true,
     "unrelated_namespace_denied": true
   },
+  "browser_verified": {
+    "active_alerts": 0,
+    "ready_workload_pods": 6,
+    "scoped_trace_table_and_viewer_trace_inspector": true,
+    "scrape_targets_up": 3
+  },
+  "ci": {
+    "all_acceptance_passed": true,
+    "application_promoted": false,
+    "checks": 35,
+    "commit": "79dd886181ba0b8c8d47b2b5e92d0f54d97f6589",
+    "monitoring_configuration_gate": "passed",
+    "native_architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "release_sha256": "063a65ef23ae62d713ddb7afbe00e0ee26560f1fd16479ed278f98af939d6b5e",
+    "run": "20261022T033936Z-988e8762",
+    "source_sha256": "03b408893b253d59c53b1e9c4010ae3d4ee63cb461ac644bf4b729739372ec4d"
+  },
   "collector_outage": {
     "alert_fired": true,
     "checkout_and_settlement_seconds": 2.05,
-    "order_id": "05fb2994-696d-4e48-a6af-a11d19822dcf",
+    "order_id": "246a1d26-7746-47ef-8339-24a4344a638a",
     "payment_succeeded_without_telemetry": true
   },
-  "finished_at": "2026-10-22T03:17:01.297726+00:00",
+  "finished_at": "2026-10-22T03:37:14.201294+00:00",
+  "gateway_archives": {
+    "checksums_verified": true,
+    "full_restore_tested": false,
+    "ksm": "53be64366d0d1c524516a74b74417957c84550166c56020c7e094c070b53aa62",
+    "prometheus": "3b008f2b015ed6a80be48bc6125c48c3ab036b77bec29ea06d61a4e63e0ae3e2"
+  },
   "gitops": {
     "health": "Healthy",
-    "revision": "3100098fc1f6731ea6bc23a17f410730f7182b2e",
+    "revision": "39f7be3a3456666fa25654d4ad95a5aa09026ad1",
     "sync": "Synced"
   },
   "image_pins": {
     "ksm": "docker.io/forge-lab/kube-state-metrics@sha256:d6bd0201537e9a3cf42af437dbd572a0e590e7e3d8dfe9832392730ee866b9c9",
     "prometheus": "docker.io/forge-lab/prometheus@sha256:406647f797be8f2c9a916cd5e15896ea1ef21fced52fa2bc897929e33fc22e2d"
   },
-  "kubernetes_database_sha256": "f07221ba9b6a6ced9ed4d8e881155ce75283afceaa78d0b0826e26f004d8df0d",
+  "instance_identity": {
+    "api_instances": 2,
+    "distinct_workload_instances": 4,
+    "live_pod_uids_match_metrics": true
+  },
+  "kubernetes_database_sha256": "2f45384445a9898b6c148436628d0501f091eb2beabb07de1fc512968b859b91",
   "monitoring_image_recipe_sha256": "37e66f80b1958b1323cc0bb005945d06ce4842976eedeac8fc6425ef314274a9",
   "node_recovery": {
-    "finished_at": "2026-10-22T03:22:53.780989+00:00",
+    "dashboard_ready_workload_pods": 6,
+    "finished_at": "2026-10-22T03:38:40.592975+00:00",
     "fresh_scrape_targets": 3,
     "fresh_service_heartbeats": 3,
-    "kubernetes_database_sha256": "f07221ba9b6a6ced9ed4d8e881155ce75283afceaa78d0b0826e26f004d8df0d",
+    "kubernetes_database_sha256": "2f45384445a9898b6c148436628d0501f091eb2beabb07de1fc512968b859b91",
     "passed": true,
     "primary_preserved": true,
     "pvc_uids": {
@@ -45,55 +77,57 @@
     },
     "ready_pods": 15,
     "schema": "forge-monitoring-node-recovery-v1",
-    "seconds_observed": 98.24,
-    "started_at": "2026-10-22T03:21:15.540846+00:00"
+    "seconds_observed": 85.83,
+    "started_at": "2026-10-22T03:37:14.758066+00:00"
   },
   "passed": true,
+  "post_recovery_instance_identity_verified": true,
   "primary_database_sha256": "509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8",
   "primary_preserved": true,
   "prometheus_pod_recovery": {
     "historical_sample_retained": true,
     "same_pvc": true,
-    "sample_timestamp": 1792639006
+    "sample_timestamp": 1792640219
   },
   "repeat": {
     "passed": true,
     "pod_uids_preserved": 15,
     "primary_preserved": true,
-    "repeated_build_matched_outputs": true
+    "repeated_build_matched_outputs": true,
+    "scope": "Final chart and instance identity configuration; prior repeated image build unchanged"
   },
   "scans": {
     "collector": {
       "architecture": "arm64",
       "critical": 0,
       "high": 0,
-      "report_sha256": "824324ebc12a65452a3c5f8d2b21ec81529345554e42a67af30cc911c15b89e3"
+      "report_sha256": "4ed2aee0eb232921ca40afe6ce0ea81d202aa028320512b3148cc82a3b518041"
     },
     "ksm": {
       "architecture": "arm64",
       "critical": 0,
       "high": 0,
-      "report_sha256": "bd7c0592ff222a2b0521f4c40e15165ba76670c63c0ed304a12897431d8b5375"
+      "report_sha256": "5f262a67b75425260c09a214c7dae5aeb4d643fed1aca5ef2995e4448cdfcc43"
     },
     "prometheus": {
       "architecture": "arm64",
       "critical": 0,
       "high": 0,
-      "report_sha256": "2f36e01741cd35586d57313e6595dd2d072e817808c9dc1f2fd52626bf1cfb1c"
+      "report_sha256": "2586adff3221f394603291bf4766230e6fe2062166a054fff2a52503f4465d56"
     }
   },
   "schema": "forge-kubernetes-monitoring-acceptance-v1",
-  "scope": "One physical host, operator-maintained ARM64 derivatives; requested resources are not actual utilization; no external alert receiver, independent signature admission or host-loss recovery claim",
-  "started_at": "2026-10-22T03:16:01.923095+00:00",
+  "scope": "One physical host; local ARM64 derivatives; requested resources are not utilization; no independent signing/admission or host-loss recovery claim",
+  "started_at": "2026-10-22T03:36:15.065359+00:00",
   "worker_outage": {
     "alert_fired": true,
     "catalogue_available": true,
-    "order_id": "91dcdf6a-00a5-4424-ba28-60a28869f818",
+    "order_id": "4c81cc8c-96ce-4266-a83c-a60809841725",
     "payment_attempts": 2,
     "payment_recovered": true,
     "provider_records": 1,
     "trace_environment": "forge-kubernetes",
-    "trace_id": "55e624a419d34f46b5decba7e898d340",
+    "trace_id": "2417bf9b0a2c47adbd5b0725ca2802e6",
     "trace_services": [
       "forge-api",
       "forge-relay",
