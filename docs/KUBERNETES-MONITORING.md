@@ -52,10 +52,15 @@ are denied. Docker/root operators can still bypass these controls; this is not
 independent tenant isolation.
 
 The collector exports traces only to Tempo's discovered Docker IP on port 4318.
+Downward-API pod UIDs enter the SDK through `OTEL_RESOURCE_ATTRIBUTES`; the
+collector preserves instance IDs on exported metrics. This prevents the two API
+replicas from overwriting one another's cumulative counters. Live checks match
+four fresh telemetry instances, including two API instances, to the actual pod
+UIDs without granting the collector a Kubernetes token.
 It labels both signals with `deployment.environment.name=forge-kubernetes` and
 `k8s.namespace.name=forge-k8s`. Tempo is shared with Compose; its existing runtime
-views may include those traces. The dashboard's trace link filters the Kubernetes
-environment. Metrics use a separate Prometheus, so runtime alerts and time series
+views may include those traces. The dashboard's trace table filters the Kubernetes
+environment and opens IDs in the existing read-only trace inspector. Metrics use a separate Prometheus, so runtime alerts and time series
 are not mixed with Kubernetes metrics.
 
 ## Permissions and build security
@@ -178,6 +183,18 @@ fresh scrapes/heartbeats and the same four PVCs while retaining the post-exercis
 Kubernetes data and primary data. Exact timing and hashes are in the evidence.
 At a later point observation, the VM root had about 12 GiB free; build/source
 caches now occupy material space and should be budgeted before additional tools.
+
+Browser verification caught a post-restart overcount: replayed series for old
+pod UIDs remained visible within Prometheus's lookback window. Readiness and
+requested-resource totals now require samples newer than 15 seconds. Native
+`promtool` tests feed both a missing old series and a fresh replacement into the
+actual dashboard expressions, rejecting the inflated count/CPU/memory totals.
+The node-recovery verifier also requires exactly six fresh ready workload pods.
+Its observation waits for the API watch/cache and next scrape to converge; the
+first immediate post-restart count check raced that propagation and its failed
+report is retained. Browser checks also found that anonymous Viewer access cannot
+open Explore: the dashboard now uses a scoped trace table and the existing trace
+inspector without expanding permissions.
 
 ## References
 

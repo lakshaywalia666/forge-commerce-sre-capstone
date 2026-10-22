@@ -118,6 +118,23 @@ def validate_configs(values):
     p.run([promtool, "check", "config", folder / "prometheus.yaml"])
     cases = yaml.safe_load((HERE / "alerts.test.yaml").read_text())
     cases["rule_files"] = [str(folder / "alerts.yaml")]
+    dashboard = json.loads((HERE / "dashboard.json").read_text())
+    expressions = {panel["title"]: panel["targets"][0]["expr"] for panel in dashboard["panels"] if "expr" in panel["targets"][0]}
+    # Prometheus can replay old UID series after restart without a scrape-cache
+    # staleness marker. Missing samples still match the default five-minute
+    # lookback. Prove the actual dashboard expressions exclude them.
+    old = " _ _ _ _ _ _"
+    cases["tests"].append({"interval": "5s", "input_series": [
+        {"series": 'kube_pod_status_ready{namespace="forge-k8s",condition="true",pod="old",uid="old"}', "values": "1" + old},
+        {"series": 'kube_pod_status_ready{namespace="forge-k8s",condition="true",pod="new",uid="new"}', "values": "1+0x6"},
+        {"series": 'kube_pod_container_resource_requests{namespace="forge-k8s",resource="cpu",pod="old",uid="old"}', "values": "0.1" + old},
+        {"series": 'kube_pod_container_resource_requests{namespace="forge-k8s",resource="cpu",pod="new",uid="new"}', "values": "0.05+0x6"},
+        {"series": 'kube_pod_container_resource_requests{namespace="forge-k8s",resource="memory",pod="old",uid="old"}', "values": "134217728" + old},
+        {"series": 'kube_pod_container_resource_requests{namespace="forge-k8s",resource="memory",pod="new",uid="new"}', "values": "67108864+0x6"}],
+        "promql_expr_test": [
+            {"expr": expressions["Ready workload pods"], "eval_time": "30s", "exp_samples": [{"labels": "{}", "value": 1}]},
+            {"expr": expressions["CPU requested by namespace"], "eval_time": "30s", "exp_samples": [{"labels": '{namespace="forge-k8s"}', "value": 0.05}]},
+            {"expr": expressions["Memory requested by namespace"], "eval_time": "30s", "exp_samples": [{"labels": '{namespace="forge-k8s"}', "value": 67108864}]}]})
     p.write(folder / "alerts.test.json", cases)
     p.run([promtool, "test", "rules", folder / "alerts.test.json"])
     p.run(["docker", "run", "--rm", "--network=none", "--read-only", "--cap-drop=ALL", "--security-opt=no-new-privileges",

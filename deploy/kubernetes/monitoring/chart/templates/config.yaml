@@ -20,7 +20,7 @@ data:
         enable_open_metrics: true
         metric_expiration: 15s
         resource_constant_labels:
-          included: [service.name, deployment.environment.name, k8s.namespace.name]
+          included: [service.name, service.instance.id, deployment.environment.name, k8s.namespace.name, k8s.pod.uid]
       otlp_http/tempo:
         endpoint: http://{{ .Values.tempoIP }}:4318
         timeout: 2s

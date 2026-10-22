@@ -100,6 +100,11 @@ class MonitoringControls(unittest.TestCase):
                     endpoints.extend((o["metadata"]["name"], v["value"]) for v in c.get("env", []) if v["name"] == "FORGE_TELEMETRY_ENDPOINT")
         self.assertEqual({name for name, _ in endpoints}, {"api", "relay", "worker"})
         self.assertTrue(all(url == "http://collector.forge-observe.svc.cluster.local:4318" for _, url in endpoints))
+        for obj in objects:
+            if obj["kind"] == "Deployment" and obj["metadata"]["name"] in ("api", "relay", "worker"):
+                env = {v["name"]: v for v in obj["spec"]["template"]["spec"]["containers"][0]["env"]}
+                self.assertEqual(env["FORGE_POD_UID"]["valueFrom"]["fieldRef"]["fieldPath"], "metadata.uid")
+                self.assertIn("service.instance.id=$(FORGE_POD_UID)", env["OTEL_RESOURCE_ATTRIBUTES"]["value"])
         policy = next(o for o in objects if o["kind"] == "NetworkPolicy" and o["metadata"]["name"] == "telemetry")
         peer = policy["spec"]["egress"][0]["to"][0]
         self.assertEqual(peer["namespaceSelector"]["matchLabels"], {"kubernetes.io/metadata.name": "forge-observe"})
@@ -111,7 +116,12 @@ class MonitoringControls(unittest.TestCase):
         self.assertEqual(app["spec"]["destination"]["namespace"], "forge-observe")
         self.assertNotIn("Secret", [o["kind"] for o in project["spec"]["namespaceResourceWhitelist"]])
         dashboard = json.loads((HERE / "dashboard.json").read_text())
-        self.assertTrue(all(o["datasource"]["uid"] == "forge-kubernetes" for o in dashboard["panels"]))
+        metrics = [o for o in dashboard["panels"] if o["type"] != "table"]
+        self.assertTrue(all(o["datasource"]["uid"] == "forge-kubernetes" for o in metrics))
+        search = next(o for o in dashboard["panels"] if o["title"] == "Kubernetes traces")
+        self.assertEqual(search["datasource"]["uid"], "forge-tempo")
+        self.assertEqual(search["targets"][0]["query"], '{ resource.deployment.environment.name = "forge-kubernetes" }')
+        self.assertTrue(all("/explore" not in link["url"] for link in dashboard["links"]))
         self.assertIn(m.OWNER, dashboard["tags"])
 
 

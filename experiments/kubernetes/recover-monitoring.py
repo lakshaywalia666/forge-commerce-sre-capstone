@@ -54,13 +54,20 @@ def main():
             return (len(up) == 3 and all(o["value"][1] == "1" for o in up) and len(ages) == 3 and
                     all(float(o["value"][1]) < 15 for o in ages) and len(beats) == 3 and all(float(o["value"][1]) < 20 for o in beats))
         v.wait(fresh, 120)
+        ready_expression = next(panel["targets"][0]["expr"] for panel in json.loads((m.HERE / "dashboard.json").read_text())["panels"]
+                                if panel["title"] == "Ready workload pods")
+        def count_converged():
+            rows = g.query(ready_expression)
+            return len(rows) == 1 and rows[0]["value"][1] == "6"
+        v.wait(count_converged, 30)  # Allow the watch/cache and scrape to observe Ready transitions.
         with v.forward():
             p.require(v.request("/api/v1/products")[0] == 200, "Recovered API cannot serve catalogue")
         p.require(v.db_fingerprint() == data and pvc_uids() == pvcs, "Business data or PVC identities changed")
         p.require(p.primary() == before, "Primary Compose changed")
         p.owned_node()
         report.update(passed=True, seconds_observed=round(time.monotonic() - started, 2), primary_preserved=True,
-                      kubernetes_database_sha256=data, pvc_uids=pvcs, ready_pods=15, fresh_scrape_targets=3, fresh_service_heartbeats=3)
+                      kubernetes_database_sha256=data, pvc_uids=pvcs, ready_pods=15, fresh_scrape_targets=3, fresh_service_heartbeats=3,
+                      dashboard_ready_workload_pods=6)
         print("PASS: 15 pods, fresh Kubernetes metrics and application heartbeats recovered; four PVCs and both databases preserved", flush=True)
     finally:
         report["finished_at"] = datetime.now(timezone.utc).isoformat()

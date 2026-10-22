@@ -18,9 +18,9 @@
   "editable": false,
   "links": [
     {
-      "title": "Kubernetes traces in Tempo",
+      "title": "Inspect a trace ID",
       "type": "link",
-      "url": "/explore?schemaVersion=1&panes=%7B%22k8s%22%3A%7B%22datasource%22%3A%22forge-tempo%22%2C%22queries%22%3A%5B%7B%22refId%22%3A%22A%22%2C%22queryType%22%3A%22traceql%22%2C%22query%22%3A%22%7B%20resource.deployment.environment.name%20%3D%20%5C%22forge-kubernetes%5C%22%20%7D%22%7D%5D%2C%22range%22%3A%7B%22from%22%3A%22now-15m%22%2C%22to%22%3A%22now%22%7D%7D%7D",
+      "url": "/d/forge-trace",
       "targetBlank": false
     }
   ],
@@ -45,7 +45,8 @@
           "refId": "A",
           "expr": "sum(up{job=~\"kubernetes-.*\"})",
           "legendFormat": "",
-          "instant": true
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -97,7 +98,7 @@
       "id": 2,
       "title": "Ready workload pods",
       "type": "stat",
-      "description": "Expected 6: API x2, relay, worker, PostgreSQL and RabbitMQ.",
+      "description": "Expected 6: API x2, relay, worker, PostgreSQL and RabbitMQ. Only samples from the last 15 seconds count, excluding old UID series after Prometheus restart.",
       "datasource": {
         "type": "prometheus",
         "uid": "forge-kubernetes"
@@ -111,9 +112,10 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(kube_pod_status_ready{namespace=\"forge-k8s\",condition=\"true\"})",
+          "expr": "sum(kube_pod_status_ready{namespace=\"forge-k8s\",condition=\"true\"} and (time() - timestamp(kube_pod_status_ready{namespace=\"forge-k8s\",condition=\"true\"}) < 15))",
           "legendFormat": "",
-          "instant": true
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -181,7 +183,8 @@
           "refId": "A",
           "expr": "count(ALERTS{alertstate=\"firing\"}) or vector(0)",
           "legendFormat": "",
-          "instant": true
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -245,7 +248,8 @@
           "refId": "A",
           "expr": "kube_deployment_status_replicas_available{namespace=\"forge-k8s\",deployment=\"api\"}",
           "legendFormat": "",
-          "instant": true
+          "instant": true,
+          "range": false
         }
       ],
       "fieldConfig": {
@@ -294,6 +298,69 @@
       }
     },
     {
+      "id": 15,
+      "title": "Kubernetes traces",
+      "type": "table",
+      "description": "Only traces with the forge-kubernetes resource environment. Select a trace ID to open the read-only trace inspector.",
+      "datasource": {
+        "type": "tempo",
+        "uid": "forge-tempo"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 24,
+        "h": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "tempo",
+            "uid": "forge-tempo"
+          },
+          "queryType": "traceql",
+          "query": "{ resource.deployment.environment.name = \"forge-kubernetes\" }",
+          "tableType": "traces",
+          "limit": 20
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            }
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "traceID"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Inspect trace",
+                    "url": "/d/forge-trace?var-trace_id=${__value.raw}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
       "id": 5,
       "title": "Deployment availability",
       "type": "timeseries",
@@ -304,7 +371,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 12,
         "w": 12,
         "h": 7
       },
@@ -368,7 +435,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 4,
+        "y": 12,
         "w": 12,
         "h": 7
       },
@@ -432,7 +499,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 11,
+        "y": 19,
         "w": 12,
         "h": 7
       },
@@ -496,7 +563,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 11,
+        "y": 19,
         "w": 12,
         "h": 7
       },
@@ -553,21 +620,21 @@
       "id": 9,
       "title": "CPU requested by namespace",
       "type": "timeseries",
-      "description": "Requested CPU, not actual usage. No metrics-server or cAdvisor usage measurement is claimed.",
+      "description": "Requested CPU, not actual usage. No metrics-server or cAdvisor usage measurement is claimed. Samples older than 15 seconds are excluded.",
       "datasource": {
         "type": "prometheus",
         "uid": "forge-kubernetes"
       },
       "gridPos": {
         "x": 0,
-        "y": 18,
+        "y": 26,
         "w": 12,
         "h": 7
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(namespace)(kube_pod_container_resource_requests{resource=\"cpu\",namespace=~\"forge-k8s|forge-observe|argocd\"})",
+          "expr": "sum by(namespace)(kube_pod_container_resource_requests{resource=\"cpu\",namespace=~\"forge-k8s|forge-observe|argocd\"} and (time() - timestamp(kube_pod_container_resource_requests{resource=\"cpu\",namespace=~\"forge-k8s|forge-observe|argocd\"}) < 15))",
           "legendFormat": "{{namespace}}",
           "instant": false
         }
@@ -617,21 +684,21 @@
       "id": 10,
       "title": "Memory requested by namespace",
       "type": "timeseries",
-      "description": "Requested memory, not actual usage.",
+      "description": "Requested memory, not actual usage. Samples older than 15 seconds are excluded.",
       "datasource": {
         "type": "prometheus",
         "uid": "forge-kubernetes"
       },
       "gridPos": {
         "x": 12,
-        "y": 18,
+        "y": 26,
         "w": 12,
         "h": 7
       },
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(namespace)(kube_pod_container_resource_requests{resource=\"memory\",namespace=~\"forge-k8s|forge-observe|argocd\"})",
+          "expr": "sum by(namespace)(kube_pod_container_resource_requests{resource=\"memory\",namespace=~\"forge-k8s|forge-observe|argocd\"} and (time() - timestamp(kube_pod_container_resource_requests{resource=\"memory\",namespace=~\"forge-k8s|forge-observe|argocd\"}) < 15))",
           "legendFormat": "{{namespace}}",
           "instant": false
         }
@@ -688,7 +755,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 33,
         "w": 12,
         "h": 7
       },
@@ -752,7 +819,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 25,
+        "y": 33,
         "w": 12,
         "h": 7
       },
@@ -816,7 +883,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 40,
         "w": 12,
         "h": 7
       },
@@ -880,7 +947,7 @@
       },
       "gridPos": {
         "x": 12,
-        "y": 32,
+        "y": 40,
         "w": 12,
         "h": 7
       },

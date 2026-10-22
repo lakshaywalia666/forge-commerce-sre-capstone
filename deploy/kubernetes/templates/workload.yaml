@@ -273,6 +273,9 @@ spec:
             - name: COMMERCE_INSTANCE_ID
               valueFrom: {fieldRef: {fieldPath: metadata.uid}}
             {{- if .Values.telemetry.enabled }}
+            - name: FORGE_POD_UID
+              valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            - {name: OTEL_RESOURCE_ATTRIBUTES, value: "service.instance.id=$(FORGE_POD_UID),k8s.pod.uid=$(FORGE_POD_UID)"}
             - {name: FORGE_TELEMETRY_ENDPOINT, value: "http://collector.forge-observe.svc.cluster.local:4318"}
             {{- end }}
           ports: [{name: http, containerPort: 8081}]
@@ -333,6 +336,9 @@ spec:
             - {name: COMMERCE_DATABASE_URL_FILE, value: /run/secrets/jobs_url}
             - {name: COMMERCE_BROKER_URL_FILE, value: /run/secrets/{{ $mode }}_url}
             {{- if $.Values.telemetry.enabled }}
+            - name: FORGE_POD_UID
+              valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            - {name: OTEL_RESOURCE_ATTRIBUTES, value: "service.instance.id=$(FORGE_POD_UID),k8s.pod.uid=$(FORGE_POD_UID)"}
             - {name: FORGE_TELEMETRY_ENDPOINT, value: "http://collector.forge-observe.svc.cluster.local:4318"}
             {{- end }}
           securityContext:

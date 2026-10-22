@@ -107,6 +107,14 @@ def boundaries(g, report):
                             "unrelated_namespace_denied": True, "non_grafana_docker_peer_denied": True, "grafana_allowed": True}
 
 
+def instance_identity(g):
+    expected = {o["metadata"]["uid"] for o in p.get("pods")["items"]
+                if o["metadata"]["labels"].get("app") in ("forge-api", "forge-relay", "forge-worker")}
+    rows = g.query('forge_process_heartbeat_seconds{service_instance_id!=""} > time() - 15')
+    return (len(expected) == 4 and {r["metric"].get("service_instance_id") for r in rows} == expected
+            and len([r for r in rows if r["metric"].get("service_name") == "forge-api"]) == 2)
+
+
 def main():
     p.os.umask(0o077)
     p.guard()
@@ -119,6 +127,8 @@ def main():
     folder = p.CACHE / "monitoring"
     try:
         boundaries(g, report)
+        v.wait(lambda: instance_identity(g))
+        report["instance_identity"] = {"live_pod_uids_match_metrics": True, "distinct_workload_instances": 4, "api_instances": 2}
         v.wait(lambda: len(g.query("max by(service_name)(forge_process_heartbeat_seconds)")) == 3)
         with v.forward():
             trace_id = uuid.uuid4().hex
