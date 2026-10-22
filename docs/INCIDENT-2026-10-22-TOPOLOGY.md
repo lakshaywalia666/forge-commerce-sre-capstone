@@ -123,6 +123,13 @@ last-change receipt and sets timer accuracy explicitly; its installation and
 service rerun passed. The accepted application remains `62fd489` in both
 profiles. Signed-image admission and progressive delivery remain separate work.
 
+Implementation `b91e1bcaa1203061cbbc4788a6259e8708128c87` passed full CI run
+`20261022T061146Z-c054985d`: 35 recorded checks, both native architectures,
+topology publication/dirty-worktree/foreign-owner rejection controls, image and
+dependency scans, SBOMs, signatures and artifact-rejection acceptance. All 47
+installed source files were compared byte-for-byte with that Git commit's blobs.
+The CI candidate was not promoted over either running application profile.
+
 ## References
 
 [Docker service discovery and dynamic container addresses](https://docs.docker.com/compose/how-tos/networking/),

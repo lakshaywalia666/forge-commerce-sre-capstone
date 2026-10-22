@@ -131,5 +131,36 @@
   "application_promoted": false,
   "application_commit": "62fd489384f90933cea5276e47343192df942c09",
   "scope": "Planned same-guest reboot on retained storage; no HA, host-loss recovery, abrupt power-loss or RTO guarantee",
-  "automatic_run_peak_memory_mib_approx": 195.3
+  "automatic_run_peak_memory_mib_approx": 195.3,
+  "post_reboot_telemetry": {
+    "read_only_trace_id": "1cb65de7dcbe46cc9377ab294a07c02d",
+    "kubernetes_api_trace_reached_tempo": true,
+    "dashboard_ready_workload_pods": 6,
+    "active_alerts": 0,
+    "primary_preserved": true
+  },
+  "gateway_https": {
+    "storefront_readyz": 200,
+    "grafana_health": 200,
+    "client_certificate_validation": true
+  },
+  "installed_source_verification": {
+    "all_files_match_git_blobs": true,
+    "files": 47,
+    "commit": "b91e1bcaa1203061cbbc4788a6259e8708128c87"
+  },
+  "ci": {
+    "run": "20261022T061146Z-c054985d",
+    "commit": "b91e1bcaa1203061cbbc4788a6259e8708128c87",
+    "checks": 35,
+    "all_acceptance_passed": true,
+    "source_sha256": "8cc94faa516105c361515b213cf45e66c5e54c4919310c36f390719729b0fc5a",
+    "release_sha256": "fbe2d47902d2774ff438b0504d0a8e7ed841cc704701164d91d95311542e165e",
+    "trusted_public_key_sha256": "0dca4032bd86e30f33e65534f4d306405588aadb3fc129b5032e20a21ab547e8",
+    "native_architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "application_promoted": false
+  }
 }

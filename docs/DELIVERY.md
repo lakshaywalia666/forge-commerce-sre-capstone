@@ -1,5 +1,16 @@
 # GitHub CI and verified patch delivery
 
+**Latest infrastructure acceptance, office guest reboot recovery:**
+`b91e1bcaa1203061cbbc4788a6259e8708128c87` passed full CI run
+`20261022T061146Z-c054985d` with 35 recorded checks, both native architectures,
+the new topology-publication controls, scans and signed rejection acceptance.
+Source is `8cc94faa516105c361515b213cf45e66c5e54c4919310c36f390719729b0fc5a`;
+release is `fbe2d47902d2774ff438b0504d0a8e7ed841cc704701164d91d95311542e165e`.
+All 47 installed recovery-source files match that commit. The
+[live reboot acceptance](INCIDENT-2026-10-22-TOPOLOGY.md) proves the host timer
+reconciles changed monitoring addresses through local GitOps. The application
+candidate was not promoted; both profiles retain `62fd489`.
+
 **Latest infrastructure candidate, Kubernetes monitoring:**
 `79dd886181ba0b8c8d47b2b5e92d0f54d97f6589` passed full run
 `20261022T033936Z-988e8762` with 35 recorded checks, both native architectures,
