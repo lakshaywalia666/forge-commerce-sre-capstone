@@ -1,5 +1,12 @@
 # Lab inventory and placement
 
+**Add-on update, 22 October:** the same bounded K3s node now runs the reviewed
+ARM64 Argo CD Core derivative and newer pinned Redis. Both passed fresh zero
+High/Critical scans and live acceptance. No extra long-running service was added;
+primary Compose and all three Kubernetes PVC identities were retained. Native
+builds/artifacts consume additional VM disk space; root had about 15 GiB free
+after the recorded build. See [maintenance/evidence](KUBERNETES-ADDONS.md).
+
 **Kubernetes profile, late 21 October:** the Mac additionally hosts one isolated
 Docker-contained K3s node, capped at 4 GiB/3 CPUs. Helm/Argo CD Core run separate
 synthetic data and local Git reconciliation; primary Compose remains unchanged.

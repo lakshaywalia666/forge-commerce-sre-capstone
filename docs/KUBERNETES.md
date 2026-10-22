@@ -47,6 +47,11 @@ is no public Argo server, SSO or persistent web UI in this Core installation.
 
 ## Reproduce and inspect
 
+**22 October update:** Core now uses a checksum-locked local derivative and a
+newer pinned Redis image. Follow the [add-on build/import steps](KUBERNETES-ADDONS.md)
+before bootstrap on a fresh node. A missing or mismatched local Core image blocks
+deployment; `prepare` creates the bounded node without installing the workload.
+
 Stage `deploy/kubernetes`, `deploy/containers/broker_config.py`, and, for exercises,
 `experiments/kubernetes/verify-profile.py`, preserving their repository layout.
 The recorded source staging directory is:
@@ -214,7 +219,7 @@ pods/the single node. The earlier failed restart report is retained separately.
 
 ## Vendor security findings
 
-The first ARM64 Trivy scan reported these **package occurrences**, not unique CVE
+The first ARM64 Trivy scan on 21 October reported these **package occurrences**, not unique CVE
 counts. Nothing is suppressed or reclassified as a passing vulnerability gate.
 
 | Pinned component | High | Critical |
@@ -227,12 +232,34 @@ counts. Nothing is suppressed or reclassified as a passing vulnerability gate.
 Raw scan reports and `scan-summary.json` remain in the private operator directory.
 The Argo critical occurrences identify `CVE-2025-68121` in bundled older Go
 toolchains; Redis reports `CVE-2026-31789` in OpenSSL packages. Scans are dependency
-evidence, not a reachability assessment. These findings need remediation and are
-separate from the existing application's signed High/Critical gates. This profile
-has not passed a clean add-on vulnerability gate, and not every system image has
-been assessed by this four-image scan.
+evidence, not a reachability assessment. This table records the original scan;
+the Argo/Redis entries are superseded by the verified remediation below.
 
-The next slices include vendor remediation, Kubernetes telemetry, progressive
+On **22 October 2026**, a locally maintained Core derivative rebuilt Argo CD,
+Helm and Kustomize with locked security dependency updates and Go 1.27.3. Unused
+Git LFS/Pebble helpers were removed from its merged filesystem; this flavour has
+no bundled browser UI assets. The derivative and newer pinned Redis image each
+passed fresh ARM64 scans with **zero High/Critical findings** before rollout.
+No finding was suppressed. The full profile is not clean: the unchanged K3s
+image's 46 High occurrences remain tracked from the original scan, and not every
+system image has been assessed.
+
+The repeated build matched the reviewed binary/config/manifest outputs. Live
+acceptance finished at `02:48:50 UTC`: Core/Redis rolled out, all three live tool
+hashes matched, hard Git/Helm refresh succeeded, and Argo repaired deliberate
+replica drift in an observed **6.31 seconds**. Every application pod was retained
+during the upgrade itself; the later drift test intentionally replaced one API
+pod. All three PVC identities and both ten-table fingerprints were preserved;
+all nine primary container IDs/restart counts stayed unchanged. Local Git remains
+`3d61ccaf99f09beddf439f92e24452a386b86453` because chart content did not change.
+
+See the [build, import and acceptance runbook](KUBERNETES-ADDONS.md) and
+[credential-free evidence](evidence/kubernetes-addons-2026-10-22.json).
+This operator-controlled derivative has no independent signature/admission or
+complete upstream regression-suite claim. Seeded OCI tampering and recipe/output
+consistency tests now run inside the existing required Kubernetes CI gate.
+
+The next slices include remaining node-image remediation, Kubernetes telemetry, progressive
 delivery, team environments, admission signature verification, identity/secrets,
 and independent host/cluster recovery. Replicas on this one node do not provide
 physical host-failure resilience.

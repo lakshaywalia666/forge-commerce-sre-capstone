@@ -286,6 +286,7 @@ def utility(lock, name, *, seed=False):
 
 
 def argo(lock):
+    require_addons(lock)
     apply({"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": "argocd", "labels": {"forge.local/profile": "kubernetes-v1"}}})
     manifest = download(lock["argocd"], CACHE / "argocd-core-upstream.yaml")
     resources = []
@@ -310,7 +311,7 @@ def argo(lock):
                     c["image"] = lock["argocd"]["redis_image"]
                 else:
                     raise RuntimeError("Unreviewed upstream Argo image")
-                c["imagePullPolicy"] = "IfNotPresent"
+                c["imagePullPolicy"] = "Never" if c["image"] == lock["argocd"]["image"] else "IfNotPresent"
                 cpu, memory, maxcpu, maxmemory = budgets[name]
                 c["resources"] = {"requests": {"cpu": cpu, "memory": memory}, "limits": {"cpu": maxcpu, "memory": maxmemory}}
         if name == "argocd-cm":
@@ -322,7 +323,32 @@ def argo(lock):
     print("PASS: bounded Argo CD Core controller, repository server and Redis are running", flush=True)
 
 
+def copy_chart(source, destination):
+    """Publish only deployable chart inputs, never operator code/build sources."""
+    destination.mkdir()
+    for name in ("Chart.yaml", "values.yaml"):
+        require(not (source / name).is_symlink(), "Symlink in chart input")
+        shutil.copyfile(source / name, destination / name)
+    templates = source / "templates"
+    require(not templates.is_symlink() and all(not f.is_symlink() for f in templates.rglob("*")),
+            "Symlink in chart templates")
+    shutil.copytree(templates, destination / "templates")
+
+
+def require_addons(lock):
+    spec = importlib.util.spec_from_file_location("forge_reviewed_addons", HERE / "addons.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    selected = json.loads((HERE / "addons/outputs.lock.json").read_text())
+    require(selected["recipe_sha256"] == module.recipe_hash(), "Add-on recipe changed; rebuild before deployment")
+    image = selected["images"]["argocd"]
+    require(lock["argocd"]["image"] == image["image"], "Argo image must match reviewed add-on output")
+    installed = json.loads(run(["docker", "exec", NODE, "crictl", "inspecti", image["image"]]).stdout)
+    require(installed["status"]["id"] == image["config"], "Import the reviewed add-on before deployment")
+
+
 def publish(lock, revision=None):
+    require_addons(lock)
     """Publish only this reviewed chart; the Git server has no write endpoint."""
     work, bare = CACHE / "git-work", CACHE / "forge.git"
     if not work.exists():
@@ -339,7 +365,7 @@ def publish(lock, revision=None):
             require(not entry.is_symlink(), "Symlink in generated chart")
             entry.chmod(0o700 if entry.is_dir() else 0o600)
         shutil.rmtree(chart)
-    shutil.copytree(HERE, chart, ignore=shutil.ignore_patterns("__pycache__", "profile.py", "tools.lock.json", "test_profile.py", "bootstrap"))
+    copy_chart(HERE, chart)
     for entry in [chart, *chart.rglob("*")]:
         entry.chmod(0o700 if entry.is_dir() else 0o600)
     values = yaml.safe_load((chart / "values.yaml").read_text())
@@ -380,6 +406,7 @@ def publish(lock, revision=None):
     # Argo's Go ref discovery requires the smart Git protocol; a static HTTP
     # server works with git CLI but is insufficient for the actual controller.
     container["image"] = lock["argocd"]["image"]
+    container["imagePullPolicy"] = "Never"
     container["command"] = ["git", "daemon", "--base-path=/git", "--export-all", "--reuseaddr",
                             "--listen=0.0.0.0", "--port=9418", "--max-connections=4", "--timeout=20",
                             "--forbid-override=receive-pack", "/git/forge.git"]
@@ -441,19 +468,23 @@ def bootstrap(lock):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("bootstrap", "status", "publish", "check"))
+    parser.add_argument("command", choices=("prepare", "bootstrap", "status", "publish", "check"))
     args = parser.parse_args()
     os.umask(0o077)
     lock = json.loads((HERE / "tools.lock.json").read_text())
     if args.command == "check":
         run(["helm", "lint", HERE])
         run(["python3", HERE / "test_profile.py"])
+        run(["python3", HERE / "test_addons.py"])
         print("PASS: Helm lint and seeded manifest/security policy controls", flush=True)
         return
     guard()
     before = primary()
     try:
-        if args.command == "bootstrap":
+        if args.command == "prepare":
+            up(lock)
+            result = {"node": NODE, "ready_for_addon_import": True}
+        elif args.command == "bootstrap":
             result = bootstrap(lock)
         elif args.command == "publish":
             owned_node()

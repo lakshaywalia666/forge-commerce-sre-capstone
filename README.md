@@ -407,7 +407,7 @@ The roadmap is dependency-driven. Heavy profiles run separately within the verif
 | **Host reproducibility** | Guarded Ansible baseline; fresh AMD64 VM provisioning, drift checks and real DB/API restore | ARM64 cold rebuild, enrollment/key recovery and broader tool/host coverage |
 | **Network and ingress** | MagicDNS, local-CA HTTPS, exact origins, private listeners and certificate failure/restart checks | CA recovery/rotation, identity, traffic policy and packet-level troubleshooting |
 | **CI and supply chain** | Both native suites, signed evidence and independent patch gate | Registry publication/admission and a separately authorized release signer |
-| **Kubernetes and GitOps** | Separate K3s/Helm/Argo CD Core profile; new Git delivery, scoped controls, drift repair and verified pod/node recovery | Vendor remediation, telemetry, team environments and progressive delivery |
+| **Kubernetes and GitOps** | Separate K3s/Helm/Argo CD Core profile; Git delivery, scoped controls, drift repair, pod/node recovery and [scanned Core/Redis remediation](docs/KUBERNETES-ADDONS.md) | Remaining node findings, telemetry, team environments and progressive delivery |
 | **Identity and secrets** | Scoped service roles and mounted operational credentials | Keycloak/OIDC, SOPS/age, OpenBao and rotation/recovery exercises |
 | **Runtime and application security** | Source/image gates, constrained containers and policy tests | Semgrep CE, OWASP ZAP, Falco/auditd, Kyverno and posture profiles |
 | **Telemetry and SRE** | Live metrics/traces, alert rules and a k6 baseline | Loki/Alertmanager, declared SLOs, richer incident drills and profiling |

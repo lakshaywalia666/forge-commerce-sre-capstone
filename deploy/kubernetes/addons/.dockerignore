@@ -1,0 +1,6 @@
+*
+!Dockerfile
+!bin/
+!bin/argocd
+!bin/helm
+!bin/kustomize

@@ -1,0 +1,27 @@
+{
+  "binary_sha256": {
+    "argocd": "8f548f07e38393ab3c3e782f49675b0fadf861f7741644d8c9f2fbfcdedc8685",
+    "helm": "d364eb59d3f540d8d3ab2ee101d04590c82b7e6b7ee071fede07542479eb987e",
+    "kustomize": "6cacd2b80d00b5d1ecd992f8d05382f5afb12610b916169f063e8ae36c4eeccf"
+  },
+  "images": {
+    "argocd": {
+      "config": "sha256:707f2d29f6350bdf4c5b3f89e555181d38a6191323427c6e2d559a45f91f7235",
+      "image": "docker.io/forge-lab/argocd-core@sha256:6bd01f5601368bf065072680d65183d744426a80ee2d939de1108b8dce160a0a",
+      "labels": {
+        "io.forge.lab.addon": "argocd-core",
+        "io.forge.lab.features": "core,helm,kustomize;no-lfs,no-pebble,no-ui",
+        "io.forge.lab.recipe": "198825b0f5e4206b01bf7849c2a5a13e93938a36ed9a2554386c6d26d7aabd80",
+        "org.opencontainers.image.created": "2026-04-21T15:27:26.117874+00:00",
+        "org.opencontainers.image.description": "The Ubuntu container image maintained by Canonical\n\nUbuntu is a Debian-based Linux operating system that runs from the desktop to the cloud, to all your internet connected things.\nIt is the world's most popular operating system across public clouds and OpenStack clouds.\nIt is the number one platform for containers; from Docker to Kubernetes to LXD, Ubuntu can run your containers at scale.\nFast, secure and simple, Ubuntu powers millions of PCs worldwide.\n",
+        "org.opencontainers.image.source": "https://github.com/argoproj/argo-cd",
+        "org.opencontainers.image.title": "ubuntu",
+        "org.opencontainers.image.version": "26.04"
+      },
+      "manifest": "sha256:6bd01f5601368bf065072680d65183d744426a80ee2d939de1108b8dce160a0a",
+      "user": "999:999"
+    }
+  },
+  "recipe_sha256": "198825b0f5e4206b01bf7849c2a5a13e93938a36ed9a2554386c6d26d7aabd80",
+  "schema": "forge-addon-outputs-v1"
+}

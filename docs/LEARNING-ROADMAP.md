@@ -1,5 +1,12 @@
 # Forge learning roadmap
 
+Kubernetes security update, 22 October 2026: the locked Argo CD Core derivative
+and newer Redis passed zero High/Critical ARM64 scans and live drift-repair/data
+preservation acceptance. Repeat builds matched reviewed output digests; OCI
+tampering controls and a chart-only publication boundary were added. K3s node
+findings remain open; Kubernetes telemetry is next. See the
+[add-on maintenance runbook](KUBERNETES-ADDONS.md).
+
 Kubernetes progress, late 21 October 2026: an isolated ARM64 K3s/containerd profile
 now runs the real workload through Helm and Argo CD Core with a local Git source.
 Live permission, admission, network, commerce, drift/rollout, new-commit delivery,

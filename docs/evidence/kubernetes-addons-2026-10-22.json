@@ -1,0 +1,59 @@
+{
+  "argocd_image": "docker.io/forge-lab/argocd-core@sha256:6bd01f5601368bf065072680d65183d744426a80ee2d939de1108b8dce160a0a",
+  "argocd_scan": {
+    "critical": 0,
+    "high": 0,
+    "report_sha256": "007e26df45e082dafba2e17cbe6cbbfde549cbc6e25473cde73c14058b985b8e",
+    "sbom_sha256": "620f5336b80e596c7b57762cc59277d1ac70498b432c25e9a4ba22b2077974c3",
+    "scanned_at": "2026-10-22T02:47:03.130757+00:00"
+  },
+  "database_sha256": "a33a9b5aeb4e22947afe76ef701dc2a8b16a36a6cb07e6007bb6da3d88bca70b",
+  "drift_repair_seconds": 6.31,
+  "finished_at": "2026-10-22T02:48:50.586219+00:00",
+  "gitops": {
+    "health": "Healthy",
+    "revision": "3d61ccaf99f09beddf439f92e24452a386b86453",
+    "sync": "Synced"
+  },
+  "live_binary_sha256": {
+    "argocd": "8f548f07e38393ab3c3e782f49675b0fadf861f7741644d8c9f2fbfcdedc8685",
+    "helm": "d364eb59d3f540d8d3ab2ee101d04590c82b7e6b7ee071fede07542479eb987e",
+    "kustomize": "6cacd2b80d00b5d1ecd992f8d05382f5afb12610b916169f063e8ae36c4eeccf"
+  },
+  "passed": true,
+  "primary_database_sha256": "509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8",
+  "primary_preserved": true,
+  "pvc_uids": {
+    "argocd": {
+      "forge-git": "6f6aefae-cdb8-4c3d-97da-e484069dd307"
+    },
+    "forge-k8s": {
+      "data-broker-0": "d59d4143-1806-4961-a51f-5f6ef4192912",
+      "data-db-0": "837f47b6-53dd-4b3c-9232-c2542f4dc655"
+    }
+  },
+  "recipe_sha256": "198825b0f5e4206b01bf7849c2a5a13e93938a36ed9a2554386c6d26d7aabd80",
+  "redis_image": "public.ecr.aws/docker/library/redis:8.2-alpine@sha256:98561ce71de3f1126e799d127a7700e8057264c9ae34cb12e662ff4d6fbefd3f",
+  "redis_scan": {
+    "config": "sha256:8770af97404279fb81e1866732b4cb31bd73e73d948efbfae07e530686ee7e4e",
+    "critical": 0,
+    "high": 0,
+    "sha256": "3c16bbf4d85ddb4b280cb09de73dad710d24e73d0566c38bf17eb0a28569f81b"
+  },
+  "remaining_k3s_scan": {
+    "critical_occurrences": 0,
+    "date": "2026-10-21",
+    "high_occurrences": 46,
+    "remediated": false
+  },
+  "repeat_build_matched_reviewed_outputs": true,
+  "schema": "forge-addon-acceptance-v1",
+  "scope": "Operator-maintained ARM64 Core derivative; no independent attestation, admission signature enforcement or full upstream test claim",
+  "started_at": "2026-10-22T02:46:58.660715+00:00",
+  "versions": {
+    "argocd": "argocd: v3.5.6+forge.1+c2b1e30.dirty",
+    "helm": "v4.3.1+forge.1",
+    "kustomize": "v5.8.3+forge.1"
+  },
+  "workload_pods_preserved_during_upgrade": true
+}

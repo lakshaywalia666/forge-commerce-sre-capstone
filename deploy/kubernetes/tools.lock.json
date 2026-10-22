@@ -9,8 +9,8 @@
     "version": "v3.5.6",
     "url": "https://raw.githubusercontent.com/argoproj/argo-cd/v3.5.6/manifests/core-install.yaml",
     "sha256": "d3d9d3555ad77eb4b6d27b1ec0d2af7978a91537e84d54631f983c227f0a3d31",
-    "image": "quay.io/argoproj/argocd:v3.5.6@sha256:8e5cc5bb008df8a09dba439462e58c94c55b7735888d3ebde0c25fc05e4e5335",
-    "redis_image": "public.ecr.aws/docker/library/redis:8.2.3-alpine@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba"
+    "image": "docker.io/forge-lab/argocd-core@sha256:6bd01f5601368bf065072680d65183d744426a80ee2d939de1108b8dce160a0a",
+    "redis_image": "public.ecr.aws/docker/library/redis:8.2-alpine@sha256:98561ce71de3f1126e799d127a7700e8057264c9ae34cb12e662ff4d6fbefd3f"
   },
   "utility_image": "docker.io/library/busybox:1.37.0@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e",
   "coredns_image": "docker.io/rancher/mirrored-coredns-coredns:1.14.7@sha256:7efd3c635b03efd68c4e8398fc45f0d993d0e9ab016f72c1cefb0fd6d01aa286",
