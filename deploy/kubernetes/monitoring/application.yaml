@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata: {name: forge-observe, namespace: argocd}
+spec:
+  description: Scoped local monitoring; metadata reader RBAC is separately bootstrapped
+  sourceRepos: [git://forge-git.argocd.svc.cluster.local:9418/forge.git]
+  destinations: [{server: https://kubernetes.default.svc, namespace: forge-observe}]
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+    - {group: "", kind: ServiceAccount}
+    - {group: "", kind: Service}
+    - {group: "", kind: ConfigMap}
+    - {group: "", kind: PersistentVolumeClaim}
+    - {group: apps, kind: Deployment}
+    - {group: networking.k8s.io, kind: NetworkPolicy}
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata: {name: forge-monitoring, namespace: argocd}
+spec:
+  project: forge-observe
+  source:
+    repoURL: git://forge-git.argocd.svc.cluster.local:9418/forge.git
+    targetRevision: main
+    path: monitoring
+    helm: {releaseName: forge-monitoring}
+  destination: {server: https://kubernetes.default.svc, namespace: forge-observe}
+  syncPolicy:
+    automated: {enabled: true, prune: true, selfHeal: true, allowEmpty: false}
+    syncOptions: [PruneLast=true]
+    retry: {limit: 3, backoff: {duration: 5s, factor: 2, maxDuration: 30s}}

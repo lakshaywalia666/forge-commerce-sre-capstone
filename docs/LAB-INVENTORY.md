@@ -1,5 +1,11 @@
 # Lab inventory and placement
 
+**Monitoring placement, 22 October:** the bounded K3s node additionally hosts
+three `forge-observe` pods and a separate 1 GiB requested Prometheus PVC: 15 pods
+and four PVCs overall. Only the K3d node also joins the existing internal Docker
+telemetry network; no new host port was published. The existing Grafana queries a
+separate Kubernetes data source. See [placement and verified incidents](KUBERNETES-MONITORING.md).
+
 **Add-on update, 22 October:** the same bounded K3s node now runs the reviewed
 ARM64 Argo CD Core derivative and newer pinned Redis. Both passed fresh zero
 High/Critical scans and live acceptance. No extra long-running service was added;

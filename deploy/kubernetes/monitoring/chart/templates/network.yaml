@@ -1,0 +1,68 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: default-deny}
+spec: {podSelector: {}, policyTypes: [Ingress, Egress]}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: dns}
+spec:
+  podSelector: {}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: kube-system}}
+          podSelector: {matchLabels: {k8s-app: kube-dns}}
+      ports: [{port: 53, protocol: UDP}, {port: 53, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: state}
+spec:
+  podSelector: {matchLabels: {app: forge-state}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{podSelector: {matchLabels: {app: forge-prometheus}}}]
+      ports: [{port: 8080, protocol: TCP}]
+  egress:
+    - to: [{ipBlock: {cidr: 10.53.0.1/32}}]
+      ports: [{port: 443, protocol: TCP}]
+    - to: [{ipBlock: {cidr: {{ printf "%s/32" .Values.apiNodeIP | quote }}}}]
+      ports: [{port: 6443, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: collector}
+spec:
+  podSelector: {matchLabels: {app: forge-collector}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: forge-k8s}}
+          podSelector:
+            matchExpressions: [{key: app, operator: In, values: [forge-api, forge-relay, forge-worker]}]
+      ports: [{port: 4318, protocol: TCP}]
+    - from: [{podSelector: {matchLabels: {app: forge-prometheus}}}]
+      ports: [{port: 8889, protocol: TCP}]
+  egress:
+    - to: [{ipBlock: {cidr: {{ printf "%s/32" .Values.tempoIP | quote }}}}]
+      ports: [{port: 4318, protocol: TCP}]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: prometheus}
+spec:
+  podSelector: {matchLabels: {app: forge-prometheus}}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from: [{ipBlock: {cidr: {{ printf "%s/32" .Values.grafanaIP | quote }}}}]
+      ports: [{port: 9090, protocol: TCP}]
+  egress:
+    - to: [{podSelector: {matchLabels: {app: forge-state}}}]
+      ports: [{port: 8080, protocol: TCP}]
+    - to: [{podSelector: {matchLabels: {app: forge-collector}}}]
+      ports: [{port: 8889, protocol: TCP}]
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: argocd}}
+          podSelector: {matchLabels: {app.kubernetes.io/name: argocd-application-controller}}
+      ports: [{port: 8082, protocol: TCP}]

@@ -1,0 +1,34 @@
+rule_files: [alerts.yaml]
+evaluation_interval: 5s
+tests:
+  - interval: 5s
+    input_series:
+      - {series: 'kube_deployment_status_replicas_available{namespace="forge-k8s",deployment="worker"}', values: '1+0x12'}
+      - {series: 'up{job="kubernetes-otel"}', values: '1+0x12'}
+      - {series: 'up{job="kubernetes-state"}', values: '1+0x12'}
+    alert_rule_test:
+      - {eval_time: 30s, alertname: ForgeKubernetesWorkerUnavailable, exp_alerts: []}
+      - {eval_time: 30s, alertname: ForgeKubernetesCollectorUnavailable, exp_alerts: []}
+  - interval: 5s
+    input_series:
+      - {series: 'kube_deployment_status_replicas_available{namespace="forge-k8s",deployment="worker"}', values: '0+0x12'}
+    alert_rule_test:
+      - eval_time: 20s
+        alertname: ForgeKubernetesWorkerUnavailable
+        exp_alerts:
+          - exp_labels: {namespace: forge-k8s, deployment: worker, severity: warning, profile: forge-kubernetes}
+            exp_annotations: {summary: Kubernetes payment worker has no available replica}
+  - interval: 5s
+    input_series:
+      - {series: 'up{job="kubernetes-otel"}', values: '0+0x12'}
+    alert_rule_test:
+      - eval_time: 20s
+        alertname: ForgeKubernetesCollectorUnavailable
+        exp_alerts:
+          - exp_labels: {job: kubernetes-otel, severity: warning, profile: forge-kubernetes}
+            exp_annotations: {summary: Kubernetes telemetry collection is unavailable}
+      - eval_time: 20s
+        alertname: ForgeKubernetesWorkerUnavailable
+        exp_alerts:
+          - exp_labels: {namespace: forge-k8s, deployment: worker, severity: warning, profile: forge-kubernetes}
+            exp_annotations: {summary: Kubernetes payment worker has no available replica}

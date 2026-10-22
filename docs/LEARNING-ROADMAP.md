@@ -1,10 +1,17 @@
 # Forge learning roadmap
 
+Kubernetes monitoring, 22 October 2026: a separate Prometheus/KSM/OTel profile
+feeds a real Grafana dashboard and Kubernetes-labelled Tempo traces. Controlled
+worker and collector outages, idempotent payment recovery, scoped access and
+Prometheus PVC persistence passed. See [the monitoring runbook](KUBERNETES-MONITORING.md).
+Team environments, signature admission and progressive delivery remain separate
+M5 work; the capstone is not complete.
+
 Kubernetes security update, 22 October 2026: the locked Argo CD Core derivative
 and newer Redis passed zero High/Critical ARM64 scans and live drift-repair/data
 preservation acceptance. Repeat builds matched reviewed output digests; OCI
 tampering controls and a chart-only publication boundary were added. K3s node
-findings remain open; Kubernetes telemetry is next. See the
+findings remain open; Kubernetes telemetry is now recorded above. See the
 [add-on maintenance runbook](KUBERNETES-ADDONS.md).
 
 Kubernetes progress, late 21 October 2026: an isolated ARM64 K3s/containerd profile

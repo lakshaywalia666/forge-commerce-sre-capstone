@@ -1,0 +1,103 @@
+{
+  "boundaries": {
+    "grafana_allowed": true,
+    "non_grafana_docker_peer_denied": true,
+    "scoped_metadata_reader": true,
+    "secrets_exec_writes_denied": true,
+    "unrelated_namespace_denied": true
+  },
+  "collector_outage": {
+    "alert_fired": true,
+    "checkout_and_settlement_seconds": 2.05,
+    "order_id": "05fb2994-696d-4e48-a6af-a11d19822dcf",
+    "payment_succeeded_without_telemetry": true
+  },
+  "finished_at": "2026-10-22T03:17:01.297726+00:00",
+  "gitops": {
+    "health": "Healthy",
+    "revision": "3100098fc1f6731ea6bc23a17f410730f7182b2e",
+    "sync": "Synced"
+  },
+  "image_pins": {
+    "ksm": "docker.io/forge-lab/kube-state-metrics@sha256:d6bd0201537e9a3cf42af437dbd572a0e590e7e3d8dfe9832392730ee866b9c9",
+    "prometheus": "docker.io/forge-lab/prometheus@sha256:406647f797be8f2c9a916cd5e15896ea1ef21fced52fa2bc897929e33fc22e2d"
+  },
+  "kubernetes_database_sha256": "f07221ba9b6a6ced9ed4d8e881155ce75283afceaa78d0b0826e26f004d8df0d",
+  "monitoring_image_recipe_sha256": "37e66f80b1958b1323cc0bb005945d06ce4842976eedeac8fc6425ef314274a9",
+  "node_recovery": {
+    "finished_at": "2026-10-22T03:22:53.780989+00:00",
+    "fresh_scrape_targets": 3,
+    "fresh_service_heartbeats": 3,
+    "kubernetes_database_sha256": "f07221ba9b6a6ced9ed4d8e881155ce75283afceaa78d0b0826e26f004d8df0d",
+    "passed": true,
+    "primary_preserved": true,
+    "pvc_uids": {
+      "argocd": {
+        "forge-git": "6f6aefae-cdb8-4c3d-97da-e484069dd307"
+      },
+      "forge-k8s": {
+        "data-broker-0": "d59d4143-1806-4961-a51f-5f6ef4192912",
+        "data-db-0": "837f47b6-53dd-4b3c-9232-c2542f4dc655"
+      },
+      "forge-observe": {
+        "forge-prometheus": "22e57714-ec0e-49f8-ac75-2d66bd469b4c"
+      }
+    },
+    "ready_pods": 15,
+    "schema": "forge-monitoring-node-recovery-v1",
+    "seconds_observed": 98.24,
+    "started_at": "2026-10-22T03:21:15.540846+00:00"
+  },
+  "passed": true,
+  "primary_database_sha256": "509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8",
+  "primary_preserved": true,
+  "prometheus_pod_recovery": {
+    "historical_sample_retained": true,
+    "same_pvc": true,
+    "sample_timestamp": 1792639006
+  },
+  "repeat": {
+    "passed": true,
+    "pod_uids_preserved": 15,
+    "primary_preserved": true,
+    "repeated_build_matched_outputs": true
+  },
+  "scans": {
+    "collector": {
+      "architecture": "arm64",
+      "critical": 0,
+      "high": 0,
+      "report_sha256": "824324ebc12a65452a3c5f8d2b21ec81529345554e42a67af30cc911c15b89e3"
+    },
+    "ksm": {
+      "architecture": "arm64",
+      "critical": 0,
+      "high": 0,
+      "report_sha256": "bd7c0592ff222a2b0521f4c40e15165ba76670c63c0ed304a12897431d8b5375"
+    },
+    "prometheus": {
+      "architecture": "arm64",
+      "critical": 0,
+      "high": 0,
+      "report_sha256": "2f36e01741cd35586d57313e6595dd2d072e817808c9dc1f2fd52626bf1cfb1c"
+    }
+  },
+  "schema": "forge-kubernetes-monitoring-acceptance-v1",
+  "scope": "One physical host, operator-maintained ARM64 derivatives; requested resources are not actual utilization; no external alert receiver, independent signature admission or host-loss recovery claim",
+  "started_at": "2026-10-22T03:16:01.923095+00:00",
+  "worker_outage": {
+    "alert_fired": true,
+    "catalogue_available": true,
+    "order_id": "91dcdf6a-00a5-4424-ba28-60a28869f818",
+    "payment_attempts": 2,
+    "payment_recovered": true,
+    "provider_records": 1,
+    "trace_environment": "forge-kubernetes",
+    "trace_id": "55e624a419d34f46b5decba7e898d340",
+    "trace_services": [
+      "forge-api",
+      "forge-relay",
+      "forge-worker"
+    ]
+  }
+}

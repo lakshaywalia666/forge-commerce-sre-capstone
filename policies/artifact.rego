@@ -4,7 +4,7 @@ import rego.v1
 
 default allow := false
 
-required_checks := {"source-secrets", "unit-race-frontend", "dependency-vulns", "integration-amd64", "integration-arm64", "scan-amd64", "scan-arm64", "sbom-amd64", "sbom-arm64", "scan-platform-binding", "negative-controls", "kubernetes-manifest-controls"}
+required_checks := {"source-secrets", "unit-race-frontend", "dependency-vulns", "integration-amd64", "integration-arm64", "scan-amd64", "scan-arm64", "sbom-amd64", "sbom-arm64", "scan-platform-binding", "negative-controls", "kubernetes-manifest-controls", "kubernetes-monitoring-config-controls"}
 
 allow if {
     input.signature_verified == true

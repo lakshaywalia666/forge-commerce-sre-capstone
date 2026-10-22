@@ -1,0 +1,7 @@
+# Example addresses are overridden by the guarded topology reconciler.
+grafanaIP: 192.0.2.10
+tempoIP: 192.0.2.11
+apiNodeIP: 192.0.2.12
+ksmImage: docker.io/forge-lab/kube-state-metrics@sha256:d6bd0201537e9a3cf42af437dbd572a0e590e7e3d8dfe9832392730ee866b9c9
+prometheusImage: docker.io/forge-lab/prometheus@sha256:406647f797be8f2c9a916cd5e15896ea1ef21fced52fa2bc897929e33fc22e2d
+collectorImage: otel/opentelemetry-collector-contrib:0.163.2@sha256:7f22d2a6748110ffb6a59bc0df448bccbf501cdb667d610ede4c61d3863d5849

@@ -1,0 +1,123 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: forge-telemetry}
+automountServiceAccountToken: false
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forge-prometheus
+  annotations: {argocd.argoproj.io/sync-options: Prune=false}
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: local-path
+  resources: {requests: {storage: 1Gi}}
+---
+{{- $components := list
+  (dict "name" "state" "image" .Values.ksmImage "memory" "192Mi" "cpu" "200m" "request" "64Mi" "port" 8080 "ready" "/readyz" "live" "/livez" "probePort" 8081)
+  (dict "name" "collector" "image" .Values.collectorImage "memory" "192Mi" "cpu" "300m" "request" "64Mi" "port" 4318 "ready" "/" "live" "/" "probePort" 13133)
+  (dict "name" "prometheus" "image" .Values.prometheusImage "memory" "384Mi" "cpu" "400m" "request" "128Mi" "port" 9090 "ready" "/-/ready" "live" "/-/healthy" "probePort" 9090) }}
+{{- range $c := $components }}
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: {{ $c.name }}}
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: forge-{{ $c.name }}}}
+  template:
+    metadata:
+      labels: {app: forge-{{ $c.name }}}
+      annotations:
+        forge.local/config: {{ include (print $.Template.BasePath "/config.yaml") $ | sha256sum | quote }}
+    spec:
+      serviceAccountName: {{ if eq $c.name "state" }}forge-state-reader{{ else }}forge-telemetry{{ end }}
+      automountServiceAccountToken: {{ eq $c.name "state" }}
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        fsGroup: 65534
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: {{ $c.name }}
+          image: {{ $c.image | quote }}
+          imagePullPolicy: {{ if eq $c.name "collector" }}IfNotPresent{{ else }}Never{{ end }}
+          {{- if eq $c.name "state" }}
+          args: ["--resources=pods,deployments,statefulsets,jobs,persistentvolumeclaims,nodes,namespaces", "--namespaces=forge-k8s,argocd,forge-observe", --port=8080, --telemetry-port=8081]
+          {{- else if eq $c.name "collector" }}
+          args: [--config=/config/collector.yaml]
+          {{- else }}
+          args: [--config.file=/config/prometheus.yaml, --storage.tsdb.path=/data, --storage.tsdb.retention.time=6h, --storage.tsdb.retention.size=128MB, --storage.tsdb.wal-segment-size=16MB, --query.max-concurrency=2, --query.max-samples=500000, --web.listen-address=0.0.0.0:9090]
+          {{- end }}
+          env:
+            - {name: GOMEMLIMIT, value: {{ if eq $c.name "prometheus" }}256MiB{{ else }}128MiB{{ end }}}
+            - {name: GOMAXPROCS, value: "2"}
+          ports:
+            - {name: http, containerPort: {{ $c.port }}}
+            {{- if eq $c.name "collector" }}
+            - {name: metrics, containerPort: 8889}
+            - {name: health, containerPort: 13133}
+            {{- else if eq $c.name "state" }}
+            - {name: self, containerPort: 8081}
+            {{- end }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 50m, memory: {{ $c.request }}}
+            limits: {cpu: {{ $c.cpu }}, memory: {{ $c.memory }}}
+          startupProbe:
+            httpGet: {path: {{ $c.ready | quote }}, port: {{ $c.probePort }}}
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: {path: {{ $c.ready | quote }}, port: {{ $c.probePort }}}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: {{ $c.live | quote }}, port: {{ if eq $c.name "state" }}8080{{ else }}{{ $c.probePort }}{{ end }}}
+            periodSeconds: 10
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
+            {{- if ne $c.name "state" }}
+            - {name: config, mountPath: /config, readOnly: true}
+            {{- end }}
+            {{- if eq $c.name "prometheus" }}
+            - {name: data, mountPath: /data}
+            {{- end }}
+      volumes:
+        - {name: tmp, emptyDir: {sizeLimit: 16Mi}}
+        {{- if ne $c.name "state" }}
+        - {name: config, configMap: {name: forge-monitoring}}
+        {{- end }}
+        {{- if eq $c.name "prometheus" }}
+        - {name: data, persistentVolumeClaim: {claimName: forge-prometheus}}
+        {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: {{ $c.name }}}
+spec:
+  selector: {app: forge-{{ $c.name }}}
+  {{- if eq $c.name "prometheus" }}
+  type: NodePort
+  externalTrafficPolicy: Local
+  {{- end }}
+  ports:
+    - name: http
+      port: {{ $c.port }}
+      targetPort: http
+      {{- if eq $c.name "prometheus" }}
+      nodePort: 30090
+      {{- end }}
+    {{- if eq $c.name "collector" }}
+    - {name: metrics, port: 8889, targetPort: metrics}
+    {{- else if eq $c.name "state" }}
+    - {name: self, port: 8081, targetPort: self}
+    {{- end }}
+---
+{{- end }}

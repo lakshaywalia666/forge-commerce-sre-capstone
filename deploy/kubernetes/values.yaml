@@ -7,3 +7,5 @@ revision: baseline
 storageClass: local-path
 databaseStorage: 2Gi
 brokerStorage: 1Gi
+telemetry:
+  enabled: false

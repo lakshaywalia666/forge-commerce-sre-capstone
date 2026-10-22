@@ -132,7 +132,8 @@ K3s node-image findings remain tracked in the [Kubernetes runbook](KUBERNETES.md
 The node engine has not been replaced or rebuilt by this change. Other system
 images, runtime exploitability, independent signing/admission, full upstream
 regression suites and physical host recovery remain separate work. The next
-runtime slice is Kubernetes telemetry in Grafana.
+runtime slice, [Kubernetes telemetry in Grafana](KUBERNETES-MONITORING.md), now has
+its own recorded acceptance. Team environments and progressive delivery remain.
 
 ## Upstream references
 

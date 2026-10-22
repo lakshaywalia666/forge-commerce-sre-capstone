@@ -369,9 +369,30 @@ def publish(lock, revision=None):
     for entry in [chart, *chart.rglob("*")]:
         entry.chmod(0o700 if entry.is_dir() else 0o600)
     values = yaml.safe_load((chart / "values.yaml").read_text())
+    topology_path = CACHE / "monitoring-topology.json"
+    if topology_path.exists():
+        topology = json.loads(topology_path.read_text())
+        monitoring = work / "monitoring"
+        if monitoring.exists():
+            require(not monitoring.is_symlink() and monitoring.resolve().is_relative_to(work.resolve()), "Unsafe monitoring chart path")
+            for entry in [monitoring, *monitoring.rglob("*")]:
+                require(not entry.is_symlink(), "Symlink in generated monitoring chart")
+                entry.chmod(0o700 if entry.is_dir() else 0o600)
+            shutil.rmtree(monitoring)
+        copy_chart(HERE / "monitoring/chart", monitoring)
+        observe_values = yaml.safe_load((monitoring / "values.yaml").read_text())
+        import ipaddress
+        for key in ("grafanaIP", "tempoIP", "apiNodeIP"):
+            require(ipaddress.ip_address(topology[key]).version == 4, "Invalid monitoring topology")
+            observe_values[key] = topology[key]
+        (monitoring / "values.yaml").write_text(yaml.safe_dump(observe_values, sort_keys=False))
+        values["telemetry"] = {"enabled": topology["workload_telemetry_enabled"] is True}
+        run(["helm", "lint", monitoring])
+        run(["git", "-C", work, "add", "monitoring"])
     if revision:
         require(re.fullmatch(r"[a-z0-9-]{1,50}", revision), "Use a simple revision name")
         values["revision"] = revision
+    if revision or topology_path.exists():
         (chart / "values.yaml").write_text(yaml.safe_dump(values, sort_keys=False))
     run(["helm", "lint", chart])
     run(["git", "-C", work, "add", "chart"])
@@ -424,15 +445,17 @@ def publish(lock, revision=None):
     k("-n", "argocd", "rollout", "status", "deployment/forge-git", "--timeout=90s")
     if k("-n", "argocd", "get", "application", "forge-supply", check=False).returncode == 0:
         k("-n", "argocd", "annotate", "application", "forge-supply", "argocd.argoproj.io/refresh=hard", "--overwrite")
+    if k("-n", "argocd", "get", "application", "forge-monitoring", check=False).returncode == 0:
+        k("-n", "argocd", "annotate", "application", "forge-monitoring", "argocd.argoproj.io/refresh=hard", "--overwrite")
     print("PASS: published local GitOps commit " + commit, flush=True)
     return commit
 
 
-def wait_sync(commit=None, timeout=300):
+def wait_sync(commit=None, timeout=300, application="forge-supply"):
     deadline = time.monotonic() + timeout
     last = None
     while time.monotonic() < deadline:
-        status = get("application", "forge-supply", "argocd").get("status", {})
+        status = get("application", application, "argocd").get("status", {})
         last = {key: status.get(key) for key in ("sync", "health", "conditions", "operationState")}
         if (status.get("sync", {}).get("status") == "Synced" and status.get("health", {}).get("status") == "Healthy"
                 and (not commit or status["sync"].get("revision") == commit)
@@ -476,6 +499,8 @@ def main():
         run(["helm", "lint", HERE])
         run(["python3", HERE / "test_profile.py"])
         run(["python3", HERE / "test_addons.py"])
+        run(["helm", "lint", HERE / "monitoring/chart"])
+        run(["python3", HERE / "monitoring/test_profile.py"])
         print("PASS: Helm lint and seeded manifest/security policy controls", flush=True)
         return
     guard()

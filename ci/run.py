@@ -115,6 +115,7 @@ class Pipeline:
         self.step("arm-prepare", ["ssh", "forge-mac", "mkdir -p -- " + remote + "/scripts " + remote + "/deploy/containers"])
         self.step("kubernetes-manifest-transfer", ["scp", "-r", self.source / "deploy/kubernetes", "forge-mac:" + remote + "/deploy/"])
         self.step("kubernetes-manifest-controls", ["ssh", "forge-mac", "python3 " + remote + "/deploy/kubernetes/profile.py check"])
+        self.step("kubernetes-monitoring-config-controls", ["ssh", "forge-mac", "python3 " + remote + "/deploy/kubernetes/monitoring/reconcile.py check"])
         receipt = self.work / "arm-receipt.json"
         write_json(receipt, {"app": self.app, "tests": self.tests, "files": {name: digest(self.bundle / name) for name in ("app.oci.tar", "tests.oci.tar")}})
         for name in ("app.oci.tar", "tests.oci.tar"):

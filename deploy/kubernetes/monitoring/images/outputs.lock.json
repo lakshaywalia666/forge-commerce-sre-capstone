@@ -1,0 +1,32 @@
+{
+  "binary_sha256": {
+    "ksm": "eb112dab7a648bdf64ee232d98eb65bdd1e825fe23c69211c3b6bdc417fce45d",
+    "prometheus": "5076ad10666942e3d4775f0b2418c79b444e90fc8f580c5a164db2a18e98b6a5",
+    "promtool": "c55b27757bdbd41c303c28a18714c7342d8d06e4fe68c0697e08addbf00cee34"
+  },
+  "images": {
+    "ksm": {
+      "config": "sha256:b3b442c564adb133d346b13550324693b27e5e7ac3da39c05a37ad91c6d85a16",
+      "image": "docker.io/forge-lab/kube-state-metrics@sha256:d6bd0201537e9a3cf42af437dbd572a0e590e7e3d8dfe9832392730ee866b9c9",
+      "labels": {
+        "io.forge.lab.addon": "kube-state-metrics",
+        "io.forge.lab.recipe": "37e66f80b1958b1323cc0bb005945d06ce4842976eedeac8fc6425ef314274a9"
+      },
+      "manifest": "sha256:d6bd0201537e9a3cf42af437dbd572a0e590e7e3d8dfe9832392730ee866b9c9",
+      "user": "65534:65534"
+    },
+    "prometheus": {
+      "config": "sha256:9b8852bdd75fc9d147b55e7dc006a5b65a934f0c964e60b399445f46ea5b4919",
+      "image": "docker.io/forge-lab/prometheus@sha256:406647f797be8f2c9a916cd5e15896ea1ef21fced52fa2bc897929e33fc22e2d",
+      "labels": {
+        "io.forge.lab.addon": "prometheus-api",
+        "io.forge.lab.features": "metrics,api;no-bundled-web-ui",
+        "io.forge.lab.recipe": "37e66f80b1958b1323cc0bb005945d06ce4842976eedeac8fc6425ef314274a9"
+      },
+      "manifest": "sha256:406647f797be8f2c9a916cd5e15896ea1ef21fced52fa2bc897929e33fc22e2d",
+      "user": "65534:65534"
+    }
+  },
+  "recipe_sha256": "37e66f80b1958b1323cc0bb005945d06ce4842976eedeac8fc6425ef314274a9",
+  "schema": "forge-addon-outputs-v1"
+}

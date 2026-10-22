@@ -88,6 +88,21 @@ spec:
   ingress:
     - from: [{podSelector: {matchLabels: {app: forge-verifier}}}]
       ports: [{port: 8081, protocol: TCP}]
+{{- if .Values.telemetry.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: telemetry}
+spec:
+  podSelector:
+    matchExpressions: [{key: app, operator: In, values: [forge-api, forge-relay, forge-worker]}]
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: forge-observe}}
+          podSelector: {matchLabels: {app: forge-collector}}
+      ports: [{port: 4318, protocol: TCP}]
+{{- end }}
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy

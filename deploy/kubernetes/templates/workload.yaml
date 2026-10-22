@@ -272,6 +272,9 @@ spec:
             - {name: COMMERCE_DATABASE_URL_FILE, value: /run/secrets/app_url}
             - name: COMMERCE_INSTANCE_ID
               valueFrom: {fieldRef: {fieldPath: metadata.uid}}
+            {{- if .Values.telemetry.enabled }}
+            - {name: FORGE_TELEMETRY_ENDPOINT, value: "http://collector.forge-observe.svc.cluster.local:4318"}
+            {{- end }}
           ports: [{name: http, containerPort: 8081}]
           securityContext:
             allowPrivilegeEscalation: false
@@ -329,6 +332,9 @@ spec:
           env:
             - {name: COMMERCE_DATABASE_URL_FILE, value: /run/secrets/jobs_url}
             - {name: COMMERCE_BROKER_URL_FILE, value: /run/secrets/{{ $mode }}_url}
+            {{- if $.Values.telemetry.enabled }}
+            - {name: FORGE_TELEMETRY_ENDPOINT, value: "http://collector.forge-observe.svc.cluster.local:4318"}
+            {{- end }}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

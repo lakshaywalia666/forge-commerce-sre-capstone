@@ -5,6 +5,12 @@ the workload and Argo CD Core reconciles it from a real, local Git repository.
 The existing nine-container Compose deployment, its database and private HTTPS
 remain separate. This is a learning profile, not a migration of primary data.
 
+**Monitoring update, 22 October:** a separate `forge-observe` namespace now runs
+bounded Prometheus, kube-state-metrics and OTel collection. Grafana has a distinct
+Kubernetes data source/dashboard; real worker/collector outage, trace and
+Prometheus persistence tests passed. See [Kubernetes monitoring](KUBERNETES-MONITORING.md).
+The node now hosts 15 expected running pods and four PVCs across the profile.
+
 ## Architecture and ownership
 
 ```mermaid
@@ -259,7 +265,7 @@ This operator-controlled derivative has no independent signature/admission or
 complete upstream regression-suite claim. Seeded OCI tampering and recipe/output
 consistency tests now run inside the existing required Kubernetes CI gate.
 
-The next slices include remaining node-image remediation, Kubernetes telemetry, progressive
+The next slices include remaining node-image remediation, progressive
 delivery, team environments, admission signature verification, identity/secrets,
 and independent host/cluster recovery. Replicas on this one node do not provide
 physical host-failure resilience.

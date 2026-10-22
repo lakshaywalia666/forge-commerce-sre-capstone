@@ -1,0 +1,57 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: forge-observe
+  labels:
+    forge.local/profile: kubernetes-v1
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: v1.36
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: forge-observe, namespace: forge-observe}
+spec:
+  hard: {requests.cpu: 400m, requests.memory: 384Mi, limits.cpu: 1200m, limits.memory: 896Mi, requests.storage: 1Gi, persistentvolumeclaims: "1", pods: "6", count/services: "3"}
+---
+apiVersion: v1
+kind: LimitRange
+metadata: {name: forge-observe, namespace: forge-observe}
+spec:
+  limits:
+    - type: Container
+      default: {cpu: 300m, memory: 192Mi}
+      defaultRequest: {cpu: 50m, memory: 64Mi}
+      max: {cpu: 500m, memory: 384Mi}
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: forge-state-reader, namespace: forge-observe}
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata: {name: forge-state-node-metadata}
+rules:
+  - apiGroups: [""]
+    resources: [nodes, namespaces]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata: {name: forge-state-node-metadata}
+subjects: [{kind: ServiceAccount, name: forge-state-reader, namespace: forge-observe}]
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: forge-state-node-metadata}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: {name: forge-monitoring-metrics, namespace: argocd}
+spec:
+  podSelector: {matchLabels: {app.kubernetes.io/name: argocd-application-controller}}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: forge-observe}}
+          podSelector: {matchLabels: {app: forge-prometheus}}
+      ports: [{port: 8082, protocol: TCP}]

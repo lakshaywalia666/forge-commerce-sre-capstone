@@ -1,0 +1,26 @@
+{
+  "schema": "forge-monitoring-inputs-v1",
+  "go_version": "go1.27.3",
+  "sources": [
+    {
+      "name": "ksm", "version": "v2.20.0+forge.1",
+      "commit": "4ffeda2ef866b0fef372849825a803296483b336",
+      "url": "https://codeload.github.com/kubernetes/kube-state-metrics/tar.gz/4ffeda2ef866b0fef372849825a803296483b336",
+      "sha256": "fffdaa8e6bbb0e2e9b2d07886bd70ef2f4b6507901ffb0de678b5486b6a46eba",
+      "prefix": "kube-state-metrics-4ffeda2ef866b0fef372849825a803296483b336",
+      "module": ".", "package": "."
+    },
+    {
+      "name": "prometheus", "version": "v3.15.1+forge.1",
+      "commit": "bae3eced0a5369e050e83ea73bc381d7c4b1a719",
+      "url": "https://codeload.github.com/prometheus/prometheus/tar.gz/bae3eced0a5369e050e83ea73bc381d7c4b1a719",
+      "sha256": "4636cc523bda30bdf92bf7b05b4491bb3d3038d89ebb3223c7b9a71f23e9e9c9",
+      "prefix": "prometheus-bae3eced0a5369e050e83ea73bc381d7c4b1a719",
+      "module": ".", "binaries": [{"name": "prometheus", "package": "./cmd/prometheus"}, {"name": "promtool", "package": "./cmd/promtool"}]
+    }
+  ],
+  "images": {
+    "ksm": {"dockerfile": "ksm.Dockerfile", "tag": "docker.io/forge-lab/kube-state-metrics:2.20.0-forge.1", "binaries": ["ksm"]},
+    "prometheus": {"dockerfile": "prometheus.Dockerfile", "tag": "docker.io/forge-lab/prometheus:3.15.1-forge.1", "binaries": ["prometheus", "promtool"]}
+  }
+}
