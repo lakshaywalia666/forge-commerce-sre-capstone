@@ -222,6 +222,11 @@ environment configuration, including the SDK's standard resource attributes.
 
 ## References
 
+The later [full guest reboot incident](INCIDENT-2026-10-22-TOPOLOGY.md) exposed
+Docker endpoint reassignment that the node-only restart did not exercise.
+A versioned host recovery service now updates the existing exact address rules
+and owned Grafana endpoint; it preserves application/image selection.
+
 [Kubernetes object-state metrics](https://kubernetes.io/docs/concepts/cluster-administration/kube-state-metrics/),
 [KSM health probes](https://github.com/kubernetes/kube-state-metrics/blob/v2.20.0/examples/standard/deployment.yaml),
 [Prometheus storage behavior](https://prometheus.io/docs/prometheus/latest/storage/),

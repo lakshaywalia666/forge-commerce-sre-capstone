@@ -396,6 +396,46 @@ def publish(lock, revision=None):
         (chart / "values.yaml").write_text(yaml.safe_dump(values, sort_keys=False))
     run(["helm", "lint", chart])
     run(["git", "-C", work, "add", "chart"])
+    return publish_worktree(lock, work, bare)
+
+
+def publish_topology(settings):
+    """Change only three addresses in the already published monitoring chart.
+
+    Boot recovery must never copy a new chart, select an image, enable telemetry,
+    bootstrap RBAC, or reset an operator's workload revision.
+    """
+    work, bare = CACHE / "git-work", CACHE / "forge.git"
+    require(work.is_dir() and bare.is_dir(), "Bootstrap the reviewed profile before topology recovery")
+    require(not run(["git", "-C", work, "status", "--porcelain", "--untracked-files=all"]).stdout.strip(),
+            "Refuse to publish a dirty GitOps worktree")
+    path = work / "monitoring/values.yaml"
+    require(path.is_file() and not path.is_symlink(), "Missing reviewed monitoring values")
+    original = yaml.safe_load(path.read_text())
+    selected = topology_values(original, settings)
+    lock = json.loads((HERE / "tools.lock.json").read_text())
+    require_addons(lock)
+    if selected != original:
+        path.write_text(yaml.safe_dump(selected, sort_keys=False))
+        run(["helm", "lint", work / "monitoring"])
+        run(["git", "-C", work, "add", "monitoring/values.yaml"])
+    return publish_worktree(lock, work, bare)
+
+
+def topology_values(original, settings):
+    import ipaddress
+    result = dict(original)
+    for key in ("grafanaIP", "tempoIP", "apiNodeIP"):
+        require(key in original, "Missing topology field: " + key)
+        address = ipaddress.ip_address(settings[key])
+        require(address.version == 4 and address.is_private and not address.is_loopback and not address.is_unspecified,
+                "Topology recovery requires private unicast IPv4 addresses")
+        result[key] = str(address)
+    return result
+
+
+def publish_worktree(lock, work, bare):
+    """Transfer immutable objects before refs to the existing private Git server."""
     if run(["git", "-C", work, "diff", "--cached", "--quiet"], check=False).returncode:
         run(["git", "-C", work, "commit", "-m", "Reconcile reviewed Forge Kubernetes profile"])
     commit = run(["git", "-C", work, "rev-parse", "HEAD"]).stdout.strip()
@@ -501,6 +541,7 @@ def main():
         run(["python3", HERE / "test_addons.py"])
         run(["helm", "lint", HERE / "monitoring/chart"])
         run(["python3", HERE / "monitoring/test_profile.py"])
+        run(["python3", HERE / "monitoring/test_recovery.py"])
         print("PASS: Helm lint and seeded manifest/security policy controls", flush=True)
         return
     guard()

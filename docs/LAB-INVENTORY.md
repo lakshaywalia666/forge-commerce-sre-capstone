@@ -1,5 +1,11 @@
 # Lab inventory and placement
 
+**Office return, 22 October:** SSH uses Tailscale `100.64.68.77`; the guest's
+office DHCP lease is `192.168.1.106`. A planned guest reboot exposed Docker
+endpoint changes affecting monitoring. A bounded host timer now reconciles the
+existing private endpoints through local GitOps. See the
+[incident and recovery runbook](INCIDENT-2026-10-22-TOPOLOGY.md).
+
 **Monitoring placement, 22 October:** the bounded K3s node additionally hosts
 three `forge-observe` pods and a separate 1 GiB requested Prometheus PVC: 15 pods
 and four PVCs overall. Only the K3d node also joins the existing internal Docker

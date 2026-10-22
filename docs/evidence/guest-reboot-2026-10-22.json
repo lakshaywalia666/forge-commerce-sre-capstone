@@ -1,0 +1,135 @@
+{
+  "schema": "forge-office-guest-reboot-acceptance-v1",
+  "initial_failure": {
+    "boot_id": "e20746c2-e49e-4c15-aa95-3fc02c12af32",
+    "grafana_kubernetes_proxy_http_status": 502,
+    "observed_topology": {
+      "apiNodeIP": "172.21.0.2",
+      "grafanaIP": "172.20.0.4",
+      "network_id": "d752942a117883a9bdfeec82e5a347f4bc658fcfb4ecfe942750f2b4cf3ce724",
+      "prometheus_node_ip": "172.20.0.3",
+      "tempoIP": "172.20.0.7"
+    },
+    "primary_database_sha256": "509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8",
+    "stored_topology": {
+      "apiNodeIP": "172.21.0.2",
+      "grafanaIP": "172.20.0.6",
+      "network_id": "d752942a117883a9bdfeec82e5a347f4bc658fcfb4ecfe942750f2b4cf3ce724",
+      "prometheus_node_ip": "172.20.0.9",
+      "tempoIP": "172.20.0.8",
+      "workload_telemetry_enabled": true
+    }
+  },
+  "manual_first_recovery": {
+    "after_boot_id": "e20746c2-e49e-4c15-aa95-3fc02c12af32",
+    "before_boot_id": "58b6d069-6270-470f-93bc-a0c336814c16",
+    "fresh_scrape_targets": 3,
+    "fresh_service_heartbeats": 3,
+    "instances": {
+      "api_instances": 2,
+      "distinct_workload_instances": 4,
+      "live_pod_uids_match_metrics": true
+    },
+    "kubernetes_database_sha256": "2f45384445a9898b6c148436628d0501f091eb2beabb07de1fc512968b859b91",
+    "limits": "Planned guest reboot on the same disk; no host-loss, power-loss, HA or RTO guarantee",
+    "passed": true,
+    "primary_container_ids_preserved": true,
+    "primary_database_sha256": "509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8",
+    "pvc_uids": {
+      "argocd": {
+        "forge-git": "6f6aefae-cdb8-4c3d-97da-e484069dd307"
+      },
+      "forge-k8s": {
+        "data-broker-0": "d59d4143-1806-4961-a51f-5f6ef4192912",
+        "data-db-0": "837f47b6-53dd-4b3c-9232-c2542f4dc655"
+      },
+      "forge-observe": {
+        "forge-prometheus": "22e57714-ec0e-49f8-ac75-2d66bd469b4c"
+      }
+    },
+    "ready_pods": 15,
+    "schema": "forge-monitoring-guest-reboot-v1",
+    "verified_at": "2026-10-22T06:05:39.408442+00:00"
+  },
+  "automatic_second_recovery": {
+    "boot_id": "4e5d6371-67dd-4ef3-8b2a-d614c30ddf01",
+    "checked_at": "2026-10-22T06:08:46.940355+00:00",
+    "datasource_changed": true,
+    "fresh_scrape_targets": 3,
+    "fresh_service_heartbeats": 3,
+    "gitops": {
+      "health": "Healthy",
+      "revision": "b445e63bfa49f790b631ce04819690776db88bdc",
+      "sync": "Synced"
+    },
+    "previous_topology": {
+      "apiNodeIP": "172.21.0.2",
+      "grafanaIP": "172.20.0.4",
+      "network_id": "d752942a117883a9bdfeec82e5a347f4bc658fcfb4ecfe942750f2b4cf3ce724",
+      "prometheus_node_ip": "172.20.0.3",
+      "tempoIP": "172.20.0.7",
+      "workload_telemetry_enabled": true
+    },
+    "primary_preserved": true,
+    "schema": "forge-monitoring-topology-recovery-v1",
+    "topology": {
+      "apiNodeIP": "172.21.0.2",
+      "grafanaIP": "172.20.0.6",
+      "network_id": "d752942a117883a9bdfeec82e5a347f4bc658fcfb4ecfe942750f2b4cf3ce724",
+      "prometheus_node_ip": "172.20.0.4",
+      "tempoIP": "172.20.0.7",
+      "workload_telemetry_enabled": true
+    },
+    "topology_changed": true
+  },
+  "verified_second_reboot": {
+    "after_boot_id": "4e5d6371-67dd-4ef3-8b2a-d614c30ddf01",
+    "before_boot_id": "e20746c2-e49e-4c15-aa95-3fc02c12af32",
+    "fresh_scrape_targets": 3,
+    "fresh_service_heartbeats": 3,
+    "instances": {
+      "api_instances": 2,
+      "distinct_workload_instances": 4,
+      "live_pod_uids_match_metrics": true
+    },
+    "kubernetes_database_sha256": "2f45384445a9898b6c148436628d0501f091eb2beabb07de1fc512968b859b91",
+    "limits": "Planned guest reboot on the same disk; no host-loss, power-loss, HA or RTO guarantee",
+    "passed": true,
+    "primary_container_ids_preserved": true,
+    "primary_database_sha256": "509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8",
+    "pvc_uids": {
+      "argocd": {
+        "forge-git": "6f6aefae-cdb8-4c3d-97da-e484069dd307"
+      },
+      "forge-k8s": {
+        "data-broker-0": "d59d4143-1806-4961-a51f-5f6ef4192912",
+        "data-db-0": "837f47b6-53dd-4b3c-9232-c2542f4dc655"
+      },
+      "forge-observe": {
+        "forge-prometheus": "22e57714-ec0e-49f8-ac75-2d66bd469b4c"
+      }
+    },
+    "ready_pods": 15,
+    "schema": "forge-monitoring-guest-reboot-v1",
+    "verified_at": "2026-10-22T06:10:03.235063+00:00"
+  },
+  "boundaries": {
+    "boundaries": {
+      "grafana_allowed": true,
+      "non_grafana_docker_peer_denied": true,
+      "scoped_metadata_reader": true,
+      "secrets_exec_writes_denied": true,
+      "unrelated_namespace_denied": true
+    }
+  },
+  "installed_source_sha256": "0f4c3d8c0218576bba6c6fa839b889774eb0081f886fd03713ff691ede9e95b9",
+  "boot_test_source_sha256": "fd79c4db59313fc1b476334e1557c666f2d2053ec29b0071805a425fca3bdcd2",
+  "final_version_change": "Retain last-change receipt; tighten timer scheduling accuracy to 1s. Updated unit/source install and no-op service run passed.",
+  "service_properties": "Result=success\nExecMainStatus=0\nMemoryMax=536870912\nUser=lw\nGroup=lw\nNoNewPrivileges=yes\n",
+  "timer_enabled": "enabled",
+  "automatic_run_observed_seconds": 20.309,
+  "application_promoted": false,
+  "application_commit": "62fd489384f90933cea5276e47343192df942c09",
+  "scope": "Planned same-guest reboot on retained storage; no HA, host-loss recovery, abrupt power-loss or RTO guarantee",
+  "automatic_run_peak_memory_mib_approx": 195.3
+}

@@ -1,0 +1,12 @@
+[Unit]
+Description=Check Forge monitoring endpoints after boot and container changes
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=60s
+RandomizedDelaySec=5s
+AccuracySec=1s
+Unit=forge-kubernetes-topology.service
+
+[Install]
+WantedBy=timers.target

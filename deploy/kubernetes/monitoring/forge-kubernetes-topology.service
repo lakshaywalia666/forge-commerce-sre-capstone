@@ -1,0 +1,27 @@
+[Unit]
+Description=Reconcile Forge private Kubernetes monitoring endpoints
+After=docker.service tailscaled.service network-online.target
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=lw
+Group=lw
+SupplementaryGroups=docker
+Environment=HOME=/home/lw
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -u /opt/forge/kubernetes-topology/current/monitoring/recover.py
+UMask=0077
+TimeoutStartSec=480
+MemoryMax=512M
+CPUQuota=100%
+TasksMax=128
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/lw/.cache/forge-lab/kubernetes
+PrivateTmp=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
