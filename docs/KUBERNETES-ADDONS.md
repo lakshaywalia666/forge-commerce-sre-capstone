@@ -102,6 +102,30 @@ from the local chart repository. The existing required CI Kubernetes gate also
 runs seeded archive-tampering tests and checks recipe/output/image consistency;
 it does not rebuild these add-ons as part of every application release.
 
+## Recorded acceptance: 22 October 2026
+
+The live update passed at `02:48:50 UTC`. Deliberate replica drift repaired in
+6.31 seconds; both ten-table fingerprints and all three PVC identities matched.
+A subsequent bootstrap preserved all 12 pod UIDs and all three PVC UIDs.
+
+Implementation `19964d0ec067b463a90bb500f015e320e78612ec` passed full CI run
+`20261022T025053Z-0b5c2211`: 34 recorded checks, both native architectures,
+scans/SBOMs, the Kubernetes/add-on controls, signatures and rejection tests.
+The source digest is `1da0982f6b951795098a74e2304c9afe242e5c09b08eb18c0e832be20e97a3f4`;
+signed release digest is `a734545947da20d858e79aa9e86c0ffb0b4ad6c8bdf7820dffbfb06bfbbd2af4`.
+The application candidate was not promoted over the existing `62fd489` runtime.
+
+The derivative OCI archive, build receipt, latest live acceptance, output lock,
+fresh scan and SBOM were also copied to Gateway outside OneDrive under
+`%USERPROFILE%\.cache\forge-lab\kubernetes-addons\<recipe-sha256>`.
+The archive SHA256 is `19886513c77aa28001733b0b2ddef273b9ee28680845a424ab3d08e237416bcc`;
+archive/scan/SBOM checksums were verified on Gateway. This is an off-host artifact
+copy, not a demonstrated full host restore. The latest acceptance identifies the
+fresh scan/SBOM; the build receipt records its earlier build-time scan.
+
+[Public evidence](evidence/kubernetes-addons-2026-10-22.json) records these results
+without operational credentials.
+
 ## Remaining work
 
 K3s node-image findings remain tracked in the [Kubernetes runbook](KUBERNETES.md).

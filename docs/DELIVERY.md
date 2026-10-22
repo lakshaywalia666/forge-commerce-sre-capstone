@@ -1,5 +1,15 @@
 # GitHub CI and verified patch delivery
 
+**Latest infrastructure candidate, 22 October:** `19964d0ec067b463a90bb500f015e320e78612ec`
+passed full run `20261022T025053Z-0b5c2211`, including both native architectures,
+the new add-on archive/recipe controls, scans and signed rejection acceptance.
+Source: `1da0982f6b951795098a74e2304c9afe242e5c09b08eb18c0e832be20e97a3f4`;
+release: `a734545947da20d858e79aa9e86c0ffb0b4ad6c8bdf7820dffbfb06bfbbd2af4`.
+The separately maintained [Core/Redis update](KUBERNETES-ADDONS.md) passed live
+acceptance. This application candidate was not promoted over primary Compose;
+the derivative add-on has separate local digest/scan controls, not the
+application release's signature or independent admission enforcement.
+
 **Kubernetes implementation candidate:** `72a4a6bb8c187003c7cffeb54abb4655db9f7048`
 passed full run `20261021T181411Z-6ad91857`. CI transfers its exact snapshotted chart
 to the ARM64 test directory, runs real Helm/manifest controls and requires that

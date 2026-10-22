@@ -7,9 +7,27 @@
     "sbom_sha256": "620f5336b80e596c7b57762cc59277d1ac70498b432c25e9a4ba22b2077974c3",
     "scanned_at": "2026-10-22T02:47:03.130757+00:00"
   },
+  "ci": {
+    "all_acceptance_passed": true,
+    "application_promoted": false,
+    "checks": 34,
+    "implementation_commit": "19964d0ec067b463a90bb500f015e320e78612ec",
+    "native_architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "release_sha256": "a734545947da20d858e79aa9e86c0ffb0b4ad6c8bdf7820dffbfb06bfbbd2af4",
+    "run": "20261022T025053Z-0b5c2211",
+    "source_sha256": "1da0982f6b951795098a74e2304c9afe242e5c09b08eb18c0e832be20e97a3f4"
+  },
   "database_sha256": "a33a9b5aeb4e22947afe76ef701dc2a8b16a36a6cb07e6007bb6da3d88bca70b",
   "drift_repair_seconds": 6.31,
   "finished_at": "2026-10-22T02:48:50.586219+00:00",
+  "gateway_copy": {
+    "archive_scan_sbom_checksums_verified": true,
+    "archive_sha256": "19886513c77aa28001733b0b2ddef273b9ee28680845a424ab3d08e237416bcc",
+    "full_host_restore_tested": false
+  },
   "gitops": {
     "health": "Healthy",
     "revision": "3d61ccaf99f09beddf439f92e24452a386b86453",
@@ -45,6 +63,12 @@
     "date": "2026-10-21",
     "high_occurrences": 46,
     "remediated": false
+  },
+  "repeat_bootstrap": {
+    "passed": true,
+    "pod_uids_preserved": 12,
+    "primary_preserved": true,
+    "pvc_uids_preserved": 3
   },
   "repeat_build_matched_reviewed_outputs": true,
   "schema": "forge-addon-acceptance-v1",
