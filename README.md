@@ -14,7 +14,7 @@ A real commerce workload. Native AMD64 and ARM64 execution. Signed releases. Con
 
 [Architecture](#architecture) · [Gallery](#gallery) · [Quick start](#quick-start) · [Delivery](#delivery) · [Security](#security) · [Roadmap](#roadmap) · [Runbooks](#runbooks)
 
-[**↗ GitHub Actions**](https://github.com/lakshaywalia666/forge/actions/workflows/forge-ci.yml) &nbsp; / &nbsp; [**↗ Latest acceptance**](docs/PRIVATE-ACCESS.md#acceptance) &nbsp; / &nbsp; [**↗ Learning capstone**](docs/LEARNING-CAPSTONE.md)
+[**↗ GitHub Actions**](https://github.com/lakshaywalia666/forge-commerce-sre-capstone/actions/workflows/forge-ci.yml) &nbsp; / &nbsp; [**↗ Latest acceptance**](docs/PRIVATE-ACCESS.md#acceptance) &nbsp; / &nbsp; [**↗ Learning capstone**](docs/LEARNING-CAPSTONE.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/stack-dark.svg">
@@ -232,7 +232,9 @@ Checkout does not depend on broker availability: the committed outbox can be pub
   <img src="docs/assets/readme/delivery-flow.gif" alt="Illustrated workflow: commit, test, scan, sign, verify and promote. Animation is not a live build-status indicator." width="1200">
 </picture>
 
-[Static version / reduced motion →](docs/assets/readme/delivery-flow-static.svg) · [Actual workflow status →](https://github.com/lakshaywalia666/forge/actions/workflows/forge-ci.yml)
+[Static version / reduced motion →](docs/assets/readme/delivery-flow-static.svg) · [GitHub Actions →](https://github.com/lakshaywalia666/forge-commerce-sre-capstone/actions/workflows/forge-ci.yml)
+
+The recorded release runs used the original lab repository. The private repository created for this checkout skips the release job because the workflow still requires the original repository ID. [Runner trust and repository binding →](docs/DELIVERY.md#trigger-and-trust)
 
 | Gate | What must be demonstrated |
 | --- | --- |
@@ -378,7 +380,7 @@ Gateway needs its configured Docker runtime, WSL tools, signing identity and Tai
 .\scripts\ci.cmd
 ```
 
-Normal development also triggers the repository's workflow when trusted code is pushed to `main`. CI stores candidate artifacts outside the checkout; GitHub's job summary points to their local location. Keep untrusted PR/fork code off this shared operator runner. [Full instructions →](docs/CI.md) · [GitHub runner and promotion →](docs/DELIVERY.md)
+In the original lab setup, trusted pushes to `main` triggered the verified release job. CI stores candidate artifacts outside the checkout, and GitHub's job summary points to their local location. Keep untrusted PR/fork code off this shared operator runner. [Full instructions →](docs/CI.md) · [GitHub runner and promotion →](docs/DELIVERY.md)
 
 </details>
 

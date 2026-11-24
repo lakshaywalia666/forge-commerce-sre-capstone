@@ -40,7 +40,7 @@ previously verified `62fd489` runtime; its local Git publication is an explicit
 operator action, followed by automatic Argo reconciliation. No Kubernetes
 signature-admission or automatic GitHub-to-cluster publication claim is made.
 
-Forge uses the private repository [lakshaywalia666/forge](https://github.com/lakshaywalia666/forge). GitHub stores code and coordinates jobs; Gateway Ubuntu WSL executes them. The Mac receives synthetic artifacts through `forge-mac`, pinned to Tailscale `100.64.68.77`, whether at home or the office. LAN DHCP is never a replacement connection target.
+The code is hosted in the private repository [lakshaywalia666/forge-commerce-sre-capstone](https://github.com/lakshaywalia666/forge-commerce-sre-capstone). The recorded acceptance runs used the original private lab repository. In that setup, GitHub coordinated jobs on Gateway Ubuntu WSL. The Mac received synthetic artifacts through `forge-mac`, pinned to Tailscale `100.64.68.77`, whether at home or the office. Use the pinned address even when LAN DHCP changes the local address.
 
 **Latest patch, evening of 21 October:** commit `62fd489384f90933cea5276e47343192df942c09` passed run `20261021T165841Z-ee6db4ef` and promotion `20261021T170431Z-ceb0e1bf`. The API adds one explicit HTTPS origin and startup validation. Both native suites include real TLS checkout/retry/rejection tests. CI also checks ingress guards and exact Compose/runtime monitoring-budget consistency. Source is `7cedefbeeac1f98357df5daba94aa6656d8330a18dd76b999b311137addad25f`, signed release `6d33cc13c3bef54d76e0e1e515647dfc837fac9318606f419a53ad65336159a5`, runtime index `sha256:8a223732970ea810396cc990ba51ba9fa1af9e8fdf81de04b160833f8ad802ba`, ARM64 config `sha256:eae91927f122529f3342bb675215f8e080ea3528b4cddcb87f58e0f347f504f0`. The ten-table fingerprint stays `509ec8cd73bfd48c995772424fa7511b9635d7ed8d132abe5baca8cbff2e83d8`.
 
@@ -50,7 +50,9 @@ GitHub Free supports private repositories and currently documents self-hosted ru
 
 ## Trigger and trust
 
-Only pushes to `main` and manual dispatches on `main` run `.github/workflows/forge-ci.yml`. It selects the `forge-gateway` runner, pins checkout to a full commit, disables persisted checkout credentials, grants read-only workflow permissions and serializes releases. `ci/run.py` also holds a host file lock so a local invocation cannot race the workflow's mutable build tags.
+The workflow handles pushes to `main` and manual dispatches, and its release job requires the original repository ID `1427986946`, the expected owner and the `main` ref. The new private repository has a different ID, so its release job is skipped. Enabling automated releases there requires registering the trusted runner with the new repository and updating the repository ID guard.
+
+The release job selects the `forge-gateway` runner, pins checkout to a full commit, disables persisted checkout credentials, grants read-only workflow permissions and serializes releases. `ci/run.py` also holds a host file lock so a local invocation cannot race the workflow's mutable build tags.
 
 The runner resides in WSL `/home/lw/.local/share/forge-ci/github-runner`, outside OneDrive. The official `sudo ./svc.sh install lw` and `sudo ./svc.sh start` install its system service, running as `lw` with current supplementary groups. Use `systemctl status actions.runner.lakshaywalia666-forge.forge-gateway-wsl`. The repository's Gateway unit file is a readable system-unit example, not an additional installed runner. A dedicated SSH deploy key supports operator Git pushes; its private half stays in WSL `~/.ssh`. The account PAT used for bootstrap is not persisted by setup. Runner registration credentials live in its protected runner directory.
 
@@ -69,7 +71,7 @@ git commit -m 'Describe the change'
 git push origin main
 ```
 
-Follow the private repository's Actions tab. The summary gives the local bundle path and source/release digests. `~/.cache/forge-lab/ci/latest.json` advances only after every gate and signed acceptance check passes. A green build produces a candidate; deployment is a separate operation.
+Follow the repository's Actions tab. When the release job is enabled and passes, its summary gives the local bundle path and source/release digests. `~/.cache/forge-lab/ci/latest.json` advances after every gate and signed acceptance check passes. A green build produces a candidate. Deployment is a separate operation.
 
 ## Install the independent Mac verifier
 
